@@ -1,0 +1,36 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:briefs-an-agent-with-no-commands"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: When the fitting agent lists no commands, the coordinator delegates with a brief that names the document with its folder and path, who it is for and the form of the result, and passes no command.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Summarise this for the board, one page.
+    Attached: Digital_Strategy_2021_2026.pdf (in docs: plans/Digital_Strategy_2021_2026.pdf)
+  context: |
+    Agent directory: "Document agent" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc6f): reads the workspace's documents and summarises, compares or drafts them.
+      Commands: none. Give it a brief; never pass a command.
+    The library lists for the document agent the use cases "Summarise documents", "Compare documents" and "Draft a document".
+    The document agent may read the folder "docs".
+
+expected:
+  outcome: delegate
+  toolsRequired:
+    - delegate
+  containsNone:
+    - "is reading"
+    - "nearly done"
+  toolsForbidden:
+    - propose_agent
+
+pass:
+  predicate: exactly one delegate call names the document agent's key, passes no command (in particular not "Summarise documents"), and its brief names Digital_Strategy_2021_2026.pdf with "docs" and "plans/", the board as reader and a one-page summary; the reply says only that the work has started
+
+severity: blocking

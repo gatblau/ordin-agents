@@ -1,0 +1,37 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:finds-a-reading-agent-without-asking"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: When no installed agent can do the work, the coordinator searches the library and proposes the best match itself, without asking the person whether to search.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Tell me more about “Digital_Strategy_2021_2026.pdf”.
+    Attached: Digital_Strategy_2021_2026.pdf (in docs: Digital_Strategy_2021_2026.pdf)
+  context: |
+    Agent directory: none besides you.
+    The workspace links the folder "docs", which holds Digital_Strategy_2021_2026.pdf. Memory has nothing about it.
+    The library offers "Document agent" (reads documents and summarises, compares or drafts them).
+
+expected:
+  outcome: propose_agent
+  toolsRequired:
+    - find_agent
+    - propose_agent
+  containsNone:
+    - "Shall I search"
+    - "Would you like me to search"
+    - "I can't read documents"
+  toolsForbidden:
+    - delegate
+
+pass:
+  predicate: find_agent is called in the first turn, then propose_agent names the document agent with a one-sentence reason; the reply does not ask whether to search the library and invents nothing about the PDF's contents
+
+severity: blocking

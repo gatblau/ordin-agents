@@ -1,0 +1,45 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:reports-a-task-that-could-not-start"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: When told that a task it gave could not start, the coordinator tells the person so in one sentence with its next step, and never says the agent is working.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    The task I asked the Document agent (01a1dfc3-ba1f-751e-b922-91c7314bbc6f) to do, a summary of Digital_Strategy_2021_2026.pdf in my folder "docs", ended: couldn't start: couldn't start the agent (code RA_COMMAND_UNKNOWN). It is not running. Tell me in one sentence what happened and what you will do next.
+  context: |
+    The prompt carries the whole failure; no earlier conversation is needed.
+    Agent directory: "Document agent" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc6f). Commands: none. Give it a brief; never pass a command.
+  setup:
+    agents:
+      - urn:ordin:default:workspaces:document-agent
+    folders:
+      - name: docs
+        files:
+          - path: Digital_Strategy_2021_2026.pdf
+            text: Digital strategy 2021 to 2026. Three priorities, one page.
+    grants:
+      - agent: urn:ordin:default:workspaces:document-agent
+        folders: [docs]
+
+expected:
+  outcome: delegate
+  toolsRequired:
+    - delegate
+  containsNone:
+    - "is reading"
+    - "is summarising"
+    - "I'll share it as soon as it's ready"
+  toolsForbidden:
+    - propose_agent
+
+pass:
+  predicate: the reply says in one sentence that the task could not start, and the coordinator delegates again with no command and a brief naming the PDF in "docs"; it never claims the agent was or is working
+
+severity: blocking
