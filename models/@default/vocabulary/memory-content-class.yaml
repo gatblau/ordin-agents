@@ -1,0 +1,24 @@
+apiVersion: ai.enterprise/v1
+kind: vocabulary
+metadata:
+  id: "urn:ordin:default:vocabulary:memory-content-class"
+  name: Memory content classes
+  version: 1.0.0
+  owner: gatblau
+# spec: ordin-desktop/components/OrdinDesktop#DSK-MD-16
+# The classes of fact an agent's Memory part may keep (`retains`) or refuse (`excludes`). Every fact an
+# agent keeps names one of them as its `fact_class`.
+axis: memory-content-class
+terms:
+  - code: document-facts
+    label: Facts from documents
+    description: What a document the person shared states — names, figures, dates, owners, plans — each kept with the document it came from.
+  - code: decisions
+    label: Decisions
+    description: A choice the person or a document records as made, with who made it and when.
+  - code: open-questions
+    label: Open questions
+    description: A question a document or the person leaves unanswered.
+  - code: secrets
+    label: Secrets
+    description: Passwords, keys, tokens and any other value that grants access. Never kept.

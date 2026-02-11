@@ -4,7 +4,7 @@ metadata:
   # The document agent: one agent for the work people most often bring to Ordin about documents.
   id: "urn:ordin:default:workspaces:document-agent"
   name: Document agent
-  version: 0.2.0
+  version: 0.2.1
   owner: gatblau
   description: "Reads the workspace's documents and summarises, compares or drafts them, and rewrites prose so it reads as a person wrote it, keeping every point."
   category: documents
@@ -67,6 +67,9 @@ commands:
   - "urn:ordin:default:commands:documents:draft-document"
   - "urn:ordin:default:commands:documents:rewrite-as-a-person"
 contextResources: []
+
+# What it keeps from the documents it reads (OrdinDesktop.md DSK-MD-16).
+memory: "urn:ordin:default:memories:documents:document-agent"
 
 selectablePracticePacks: []
 requiredPracticePacks: []

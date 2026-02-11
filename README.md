@@ -26,7 +26,8 @@ models/@default/
   rules/                    working-modes orchestrator, layer rules, the nine operating modes, control loops: plan-centric, cspa
   overlays/                 language: en-GB, en-US, fr, es; style: plain-language, concise, exec-brief,
                             regulatory-precise, teaching; source-workflow: five branching strategies
-  vocabulary/               category, audience-role, loop-strategy, rule-subvariant, pack-class
+  memories/documents/       the document agent's memory part: what it keeps from what it reads
+  vocabulary/               category, audience-role, loop-strategy, rule-subvariant, pack-class, memory-content-class
   evals/                    the evaluations the publish gate names
 tools/ordin-harness/        checks that run Ordin's own code against this repository
 ```

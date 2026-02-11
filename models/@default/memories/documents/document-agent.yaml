@@ -1,0 +1,20 @@
+apiVersion: ai.enterprise/v1
+kind: memory
+metadata:
+  id: "urn:ordin:default:memories:documents:document-agent"
+  name: Document agent memory
+  version: 1.0.0
+  owner: gatblau
+# spec: ordin-desktop/components/OrdinDesktop#DSK-MD-16
+# What the document agent keeps from the documents it reads, so Ordin can answer from them later
+# without reading the document again.
+retains:
+  - document-facts
+  - decisions
+  - open-questions
+excludes:
+  - secrets
+retention:
+  maxAgeDays: 365
+store:
+  location: local
