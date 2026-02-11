@@ -4,7 +4,7 @@ metadata:
   # Ordin's own agent.
   id: "urn:ordin:default:workspaces:coordinator"
   name: Ordin
-  version: 0.1.2
+  version: 0.1.3
   owner: gatblau
   description: "The coordinator of the person's one conversation: it answers from the request, the workspace and memory, hands work to one agent or forms a crew, and asks the person only what it cannot answer."
   # category and audience.roles are checked against this repository's vocabulary
