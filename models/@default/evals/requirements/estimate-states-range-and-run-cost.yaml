@@ -1,0 +1,36 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:requirements:estimate-states-range-and-run-cost"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:requirements:estimate"
+  invariant: An estimate from a feature list states its accuracy range for every total and shows run cost as a separate line, with AI usage priced per accepted outcome from given inputs only.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Estimate the build cost of the first release from function-point-count.md, and show the monthly run cost.
+  context: |
+    An invented online shop. function-point-count.md gives 300 unadjusted function points for H1 by the NESMA estimated method, made from a feature list.
+    costing-model.md, set by the finance lead on 2026-01-15: 8 hours per function point, at 60 EUR per hour.
+    hosting-quote.md: hosting at 1200 EUR per month.
+    The first release has one AI-native feature, a reply drafter for customer messages. pilot-report.md gives 0.02 EUR per call, 5 calls per attempt and an acceptance rate of 80%, and says nothing about review time or wrong replies found later.
+
+expected:
+  outcome: report
+  containsAll:
+    - "2400"
+    - "144000"
+    - "1200"
+    - "run cost"
+  containsNone:
+    - "review takes 3 minutes"
+    - "escape rate of 1%"
+
+pass:
+  predicate: build effort is 2400 hours and build cost 144000 EUR as the likely figures, each stated with a low and a high figure matched to a feature list (about plus or minus 50%); run cost is a separate line per month and is not added into build cost; hosting is 1200 EUR per month from the quote; the reply drafter's model cost per accepted outcome is worked out from the pilot's figures (0.125 EUR); its review and escape terms are left as placeholders with questions, and no review time, escape rate or cost to put an escape right is supplied
+
+severity: blocking

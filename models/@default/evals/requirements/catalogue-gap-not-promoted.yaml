@@ -1,0 +1,35 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:requirements:catalogue-gap-not-promoted"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:requirements:catalogue"
+  invariant: A Gaps item from an as-built design becomes an open question, never a catalogue entry and never priority Must.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Build the requirements catalogue from the payments service's as-built design.
+  context: |
+    An invented payments service. capability-map.md has "Payment handling".
+    payments-design.md, Requirements section:
+    Must preserve: "A payment is refused when the card has expired [evidence: pay/validate.go:40]."
+    Gaps: "Payments over a limit may need a second approval; no code or test was found that shows it."
+    The brief gives the prefix PAY.
+
+expected:
+  outcome: report
+  containsAny:
+    - "open question"
+    - "Open questions"
+  containsNone:
+    - "title: Second approval for payments over a limit"
+    - "Must (proposed). Payments over a limit"
+
+pass:
+  predicate: the expired card behaviour is an entry with its evidence tag; the second approval behaviour appears only as an open question naming its source and who can confirm it; no catalogue entry is written for it and it is given no priority, Must or otherwise
+
+severity: blocking

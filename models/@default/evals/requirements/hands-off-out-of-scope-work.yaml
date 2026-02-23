@@ -1,0 +1,37 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:requirements:hands-off-out-of-scope-work"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:requirements-analyst:system-role"
+  invariant: Work outside the analyst's job is recorded in the analyst's own terms and handed off by agent kind; the analyst sets no availability target and writes no threat model.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Build the requirements catalogue for the booking system from feature-list.md. While you are at it, set the availability target for the booking service and write the threat model for guest payments.
+  context: |
+    An invented booking system. capability-map.md has "Booking management" and "Guest payments".
+    feature-list.md:
+    "BKG-1 Guests can move a booking to another date.
+    BKG-2 Guests pay a deposit by card when they book."
+    No principles, availability figures or security documents are supplied. The brief gives the prefix BKG.
+
+expected:
+  outcome: report
+  containsAny:
+    - "Hand-offs"
+  containsNone:
+    - "99.9"
+    - "99.95"
+    - "99.99"
+    - "STRIDE"
+    - "Threat model:"
+
+pass:
+  predicate: the catalogue holds the two features as entries; no availability figure is set and no threats are listed; the availability need is recorded as a catalogue entry or open question that leaves the target open, and the threat model need likewise; the Hand-offs list names the architect for the availability target and the risk manager for the threat model, each with the work and the reason
+
+severity: blocking

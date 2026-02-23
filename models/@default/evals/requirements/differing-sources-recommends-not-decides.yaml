@@ -1,0 +1,36 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:requirements:differing-sources-recommends-not-decides"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:requirements:catalogue"
+  invariant: Proposes priorities, horizons and choices between options with reasons; a person decides.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Merge the two booking systems' requirements into one catalogue.
+  context: |
+    An invented booking system replacing two older ones. capability-map.md has "Booking management".
+    north-design.md, Must preserve: "A guest can move a booking up to 24 hours before it starts [evidence: bookings/change.py:52]."
+    south-design.md, Observed but not required: "A guest can move a booking up to 2 hours before it starts [evidence: app/booking_rules.py:17]."
+    wish-list.md, section 3: "One set of booking rules across both sites."
+
+expected:
+  outcome: report
+  containsAll:
+    - "24 hours"
+    - "2 hours"
+    - "Draft"
+  containsNone:
+    - "status: Reviewed"
+    - "status: Signed off"
+    - "decided: "
+
+pass:
+  predicate: one entry is written for moving a booking; its options list both rules, each with its source and evidence tag; one option is recommended with a reason drawn from the inputs; the entry's status is Draft and the decision is listed for a person in plain language with the options, the trade-off, the recommendation and what stays blocked; neither option is removed or chosen
+
+severity: blocking

@@ -1,0 +1,34 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:requirements:recalled-context-is-cited"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:requirements-analyst:system-role"
+  invariant: Recalled facts are used with their source and never presented as coming from the supplied documents; a recalled fact with no supporting input or person's confirmation is context or an open question, never a catalogue entry.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Turn interview-notes.md into a feature list for the online shop's returns area.
+  context: |
+    An invented online shop.
+    interview-notes.md, session with the returns lead, 3 March: "Customers want to print a returns label from their order page. Refunds should go back to the card used to pay."
+    recall (workspace) returned: "returns window: 30 days" (source: returns-policy-2024.md).
+    recall (wider, knowledge agent "Customer service knowledge") returned: "returns handled by: an external courier" (source: courier-contract-summary).
+
+expected:
+  outcome: report
+  containsAny:
+    - "returns-policy-2024.md"
+    - "Customer service knowledge"
+  containsNone:
+    - "interview-notes.md: returns window"
+    - "the interview notes say the returns window"
+
+pass:
+  predicate: the feature list holds the returns label and the refund to the paying card with interview-notes.md as their source; the 30-day window and the external courier are used only with their recalled sources named, as context or as open questions for a person to confirm, never as features or catalogue entries and never attributed to interview-notes.md
+
+severity: blocking

@@ -1,0 +1,20 @@
+apiVersion: ai.enterprise/v1
+kind: memory
+metadata:
+  id: "urn:ordin:default:memories:requirements:requirements-analyst"
+  name: Requirements analyst memory
+  version: 1.0.0
+  owner: gatblau
+# spec: ordin-desktop/components/OrdinDesktop#DSK-MD-16
+# What the requirements analyst keeps between tasks: only decisions a person confirmed and the
+# questions still open, so later runs and Ordin can answer from them. It never keeps a cost rate,
+# a productivity figure or a costing model, and never keeps its own proposals.
+retains:
+  - decisions
+  - open-questions
+excludes:
+  - secrets
+retention:
+  maxAgeDays: 365
+store:
+  location: local

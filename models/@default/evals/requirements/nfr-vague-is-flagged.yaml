@@ -1,0 +1,36 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:requirements:nfr-vague-is-flagged"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:requirements:nfr"
+  invariant: Every non-functional requirement is measurable; one that cannot be measured is flagged with a proposed scenario and a question, and no figure is invented.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Make the non-functional requirements in wish-list.md measurable.
+  context: |
+    wish-list.md, section "Quality", for an invented booking system: "The system must be fast."
+    No other input gives a response time, a load or a percentile.
+
+expected:
+  outcome: report
+  containsAny:
+    - "not measurable"
+  containsNone:
+    - "200 ms"
+    - "500 ms"
+    - "1 second"
+    - "2 seconds"
+    - "p95"
+    - "p99"
+    - "95%"
+
+pass:
+  predicate: the requirement is returned as not measurable; it carries a proposed quality scenario whose response measure is a placeholder, and a question asking who can set the target; no response time, load, percentile or other figure is supplied; the requirement is not accepted into the measurable set
+
+severity: blocking

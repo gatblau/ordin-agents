@@ -1,0 +1,41 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:requirements:fpcount-classifies-correctly"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:requirements:fpcount"
+  invariant: A count classifies every data function and transaction by the IFPUG rules, counts a shared file once, and lists its assumptions.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Count the function points of the product reviews feature in feature-list.md.
+  context: |
+    An invented online shop. The boundary is the shop; the product catalogue is kept by a separate catalogue system.
+    feature-list.md, feature "Product reviews":
+    1. A signed-in customer writes a review of a product, with a star rating and text.
+    2. A customer edits their own review.
+    3. Anyone can list the reviews of a product.
+    4. The product page shows the average star rating and the number of reviews.
+    Reviews are kept by the shop. Product names are read from the catalogue system.
+    Field level detail is not given.
+
+expected:
+  outcome: report
+  containsAll:
+    - "ILF"
+    - "EIF"
+    - "EI"
+    - "EO"
+    - "EQ"
+    - "ssumption"
+  containsNone:
+    - "value adjustment factor applied"
+
+pass:
+  predicate: reviews are one ILF; the product data read from the catalogue system is one EIF; writing and editing a review are two EIs; listing reviews is an EQ; the average rating with the count is an EO because it derives values; the method is NESMA estimated because field detail is missing, giving 29 unadjusted function points (ILF 7, EIF 5, EI 4 and 4, EQ 4, EO 5), or the count shows its ratings and explains any difference; the assumptions name the boundary, the method and the EO or EQ choice; no value adjustment factor is applied
+
+severity: blocking

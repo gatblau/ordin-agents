@@ -90,6 +90,18 @@ async fn bundled_agents_repository_is_indexed_and_the_coordinator_offered() {
         .unwrap_or_else(|e| panic!("find_part document agent: {e:?}"));
     println!("DOCUMENT_AGENT offered={} uses={}", doc.offered, doc.part.uses.len());
     assert!(doc.offered, "the document agent is offered");
+    let analyst = env
+        .service
+        .find_part(
+            BUNDLED_REPOSITORY_ID,
+            PartKind::WorkspaceProfile,
+            "urn:ordin:default:workspaces:requirements-analyst",
+            None,
+        )
+        .await
+        .unwrap_or_else(|e| panic!("find_part requirements analyst: {e:?}"));
+    println!("REQUIREMENTS_ANALYST offered={} uses={}", analyst.offered, analyst.part.uses.len());
+    assert!(analyst.offered, "the requirements analyst is offered");
     let cspa = env
         .service
         .find_part(

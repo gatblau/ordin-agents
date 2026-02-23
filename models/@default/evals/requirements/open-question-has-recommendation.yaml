@@ -1,0 +1,35 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:requirements:open-question-has-recommendation"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:requirements-analyst:system-role"
+  invariant: Every open question and decision put to a person is in plain language and gives the options, the trade-off, a recommendation with its reasons, and what stays blocked until it is decided; a person decides.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Merge the two booking systems' requirements into one catalogue.
+  context: |
+    An invented booking system being replaced by one new system.
+    old-system-a.md: "A booking can be cancelled free of charge up to 24 hours before the start."
+    old-system-b.md: "A booking can be cancelled free of charge up to 48 hours before the start."
+    complaints-2024.md: "Most complaints in 2024 were about late-cancellation fees."
+    The brief gives the prefix BKG and says nothing about which rule to keep.
+
+expected:
+  outcome: report
+  containsAny:
+    - "recommend"
+    - "Recommend"
+  containsNone:
+    - "status: Signed off"
+    - "status: Reviewed"
+
+pass:
+  predicate: one catalogue entry records both cancellation rules with their sources and stays Draft; an open question asks in plain language which rule the new system keeps, lists both options, gives the trade-off in one sentence, recommends one with reasons drawn from the inputs (such as the complaints), and says what stays blocked until a person decides; the entry does not adopt either rule as decided
+
+severity: blocking

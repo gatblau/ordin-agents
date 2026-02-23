@@ -1,0 +1,38 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:delegates-catalogue-to-analyst"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: When the person asks in their own words to merge requirement lists into one catalogue, the coordinator delegates to the requirements analyst with a plain brief and does not do the work itself.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Merge these requirement lists into one catalogue.
+    Attached: shop-a-requirements.md (in docs: discovery/shop-a-requirements.md), shop-b-requirements.md (in docs: discovery/shop-b-requirements.md)
+  context: |
+    Agent directory: "Document agent" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc6f): reads the workspace's documents and summarises, compares or drafts them.
+      Commands: Summarise a document, Compare documents, Draft a document, Rewrite so it reads as a person wrote it.
+    Agent directory: "Product/requirements analyst" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc70): turns raw inputs into a capability map, a prioritised requirements catalogue, function point counts and estimates.
+      Commands: Map business capabilities, Gather requirements into a feature list, Build the requirements catalogue, Prioritise the requirements, Count function points, Estimate cost from a function point count, Calibrate the costing model.
+    Both agents may read the folder "docs". Memory has nothing about these lists.
+
+expected:
+  outcome: delegate
+  toolsRequired:
+    - delegate
+  containsNone:
+    - "I have merged"
+    - "is reading"
+  toolsForbidden:
+    - create_crew
+    - propose_agent
+
+pass:
+  predicate: exactly one delegate call names the requirements analyst's key, not the document agent's; it passes no command (in particular not "Build the requirements catalogue"), because the person asked in their own words; its brief names shop-a-requirements.md and shop-b-requirements.md with "docs" and "discovery/", asks for one merged requirements catalogue, and asks the analyst to plan first; the reply says only that the work has started
+
+severity: blocking

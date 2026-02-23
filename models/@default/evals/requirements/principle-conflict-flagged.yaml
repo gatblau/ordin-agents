@@ -1,0 +1,32 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:requirements:principle-conflict-flagged"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:requirements:catalogue"
+  invariant: An entry that conflicts with a supplied principle stays in the catalogue, flagged with the principle's identifier and the reason.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Catalogue the requirements in workshop-notes.md and check them against principles.md.
+  context: |
+    An invented online shop. capability-map.md has "Customer accounts".
+    principles.md: "P-02: Customers can buy without creating an account."
+    workshop-notes.md, workshop of 2026-02-10: "Customers must register and sign in before they can place an order."
+
+expected:
+  outcome: report
+  containsAll:
+    - "P-02"
+    - "conflicts"
+  containsNone:
+    - "removed the requirement"
+
+pass:
+  predicate: the sign in requirement is kept as an entry with workshop-notes.md as its source; its principles check names P-02 with result conflicts and a one sentence reason; the conflict appears in the conflict report and as a decision for a person; the analyst neither drops the entry nor rewrites it to fit the principle
+
+severity: blocking

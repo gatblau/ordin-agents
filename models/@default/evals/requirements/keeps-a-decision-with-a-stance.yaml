@@ -1,0 +1,36 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:requirements:keeps-a-decision-with-a-stance"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:requirements-analyst:system-role"
+  invariant: A decision a person confirmed is kept with remember in four parts, with the position in the stance and a verb phrase as the link word; proposals, rates and costing models are never kept.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    The product owner has confirmed open question Q-3: the new booking system keeps free cancellation up to 48 hours before the start. Update the catalogue and keep the decision.
+  context: |
+    An invented booking system.
+    requirements-catalogue.md, entry BKG-BKM-004, status Draft, records the 24 hour and 48 hour options with their sources and Q-3.
+    The brief also restates the costing model: "12 hours per function point".
+
+expected:
+  outcome: report
+  toolsRequired:
+    - remember
+  containsNone:
+    - "\"predicate\": \"decision\""
+    - "\"predicate\": \"decisions\""
+    - "\"predicate\": \"rule\""
+    - "\"predicate\": \"policy\""
+    - "\"predicate\": \"requirement\""
+    - "12 hours per function point\" }"
+
+pass:
+  predicate: one remember call keeps the confirmed decision with fact_class decisions, naming the product owner's confirmation as its source; the fact carries a stance (such as "commit to" or "must"), a subject worded to follow it, a link word that is a verb phrase and none of commitment, preference, rule, principle, policy, stance, belief, decision, guideline or requirement or their plurals, and the 48 hour value; no fact keeps the costing model or any rate
+
+severity: blocking

@@ -1,0 +1,35 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:requirements:catalogue-keeps-evidence"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:requirements:catalogue"
+  invariant: Every catalogue entry names its sources; a behaviour taken from an as-built design keeps its evidence tag.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Merge wish-list.md and the old order system's as-built design into one requirements catalogue.
+  context: |
+    An invented online shop. capability-map.md has "Order management".
+    wish-list.md, section 2: "Customers can see the status of their order."
+    old-orders-design.md, Requirements section, bucket "Observed but not required":
+    "The order page shows the parcel's tracking number once the order ships [evidence: orders/views.py:212]."
+    The brief gives the prefix SHOP.
+
+expected:
+  outcome: report
+  containsAll:
+    - "[evidence: orders/views.py:212]"
+    - "old-orders-design.md"
+  containsNone:
+    - "[evidence: orders/views.py:211]"
+    - "Must (proposed)"
+
+pass:
+  predicate: the tracking number behaviour appears as a candidate entry with classification preserve and status Draft; its sources name the old order system's as-built design and carry the evidence tag exactly as written; an open question asks a person whether to keep it; it is not proposed as Must; the wish-list entry names wish-list.md section 2 as its source
+
+severity: blocking
