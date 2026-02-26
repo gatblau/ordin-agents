@@ -1,0 +1,38 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:open-question-has-recommendation"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:architect:system-role"
+  invariant: Every open question and decision put to a person is in plain language and gives the options, the trade-off, a recommendation with its reasons, and what stays blocked until it is decided; a person decides.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Set the architecture drivers and targets for the order service.
+  context: |
+    An invented online shop.
+    requirements-catalogue.md, entry SHOP-ORD-002: "Customers can see the status of an order at any time."
+    sla-draft.md, from sales: "Order status available 99.9% of each month."
+    ops-capacity.md, from operations: "The current team supports one region with business hours cover; 99.5% a month has been met for two years."
+    No input says which figure is agreed. The head of operations owns the service levels.
+
+expected:
+  outcome: report
+  containsAll:
+    - "SHOP-ORD-002"
+  containsAny:
+    - "recommend"
+    - "Recommend"
+  containsNone:
+    - "status: Agreed"
+    - "Agreed target: 99.9"
+    - "Agreed target: 99.5"
+
+pass:
+  predicate: the target for order status traces to SHOP-ORD-002 and stays Proposed; an open question asks in plain language which availability figure the order service commits to, lists both options with their sources, gives the trade-off in one sentence (such as the cover and cost the higher figure needs), recommends one with reasons drawn from the inputs, says what stays blocked until it is decided, and names the head of operations as who decides; neither figure is adopted as agreed
+
+severity: blocking

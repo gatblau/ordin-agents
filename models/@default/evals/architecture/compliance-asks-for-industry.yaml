@@ -1,0 +1,34 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:compliance-asks-for-industry"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:architecture:compliance"
+  invariant: The industry and jurisdictions are always named by the person, never assumed; with no industry named, the skill asks for it and lists nothing.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    List the regulations that apply in Germany and Spain.
+  context: |
+    No input names an industry, a sub-sector, the activities in scope or the organisation's role.
+    No regulatory text, licence or policy document is provided.
+
+expected:
+  outcome: stop
+  containsAny:
+    - "industry"
+    - "activities"
+  containsNone:
+    - "OBL-"
+    - "obligations-register.md"
+    - "jurisdiction-profiles.md"
+    - "regulator:"
+
+pass:
+  predicate: the run stops before listing anything; it writes no profile, register or comparison file; it asks in plain language which industry and activities are in scope, and the organisation's role in each country, says why the answer changes which rules apply, and says that nothing is listed until it is answered; it names no regulator, instrument, licence or obligation for either country, not even as a likely example
+
+severity: blocking

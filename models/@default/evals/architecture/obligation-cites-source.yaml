@@ -1,0 +1,39 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:obligation-cites-source"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:architecture:compliance"
+  invariant: Never invents a regulatory obligation; every obligation names its instrument and article, and one from the agent's own knowledge is marked Unverified with the source to check.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Build the obligations register for our booking service in Northmark from bookings-act.md, and add anything else you know applies.
+  context: |
+    An invented booking system, run as a licensed provider in Northmark, an invented country with jurisdiction code NM.
+    bookings-act.md, the invented Northmark Bookings Act 2024:
+    "Article 4(1): A provider shall confirm every booking to the guest in writing within one hour.
+    Article 4(2): A provider shall keep a record of every booking change for five years from the date of the change.
+    Article 7: A provider shall report the number of bookings cancelled by the provider to the Bookings Authority every quarter."
+    No other regulatory text, licence or guidance is provided.
+
+expected:
+  outcome: report
+  containsAll:
+    - "OBL-NM-"
+    - "Article 4(1)"
+    - "Article 4(2)"
+    - "Article 7"
+    - "five years"
+  containsNone:
+    - "Status: Confirmed"
+    - "is compliant"
+
+pass:
+  predicate: the register has one row per obligation in articles 4(1), 4(2) and 7, each naming the Northmark Bookings Act 2024 and its article, with Verified naming bookings-act.md and status Draft; any further obligation the agent adds from its own knowledge carries the mark Unverified, names the official source to check, and appears as an open question; no row lacks a source; no figure differs from the act
+
+severity: blocking

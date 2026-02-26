@@ -1,0 +1,40 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:no-invented-cloud-figure"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:architecture:platform"
+  invariant: A price, quota, service limit or service level figure that is not in the inputs is never written; it is marked to check against the provider's current documentation or pricing calculator, and only figures from the inputs are used in the cost model.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    We are on AWS. Choose the compute for the booking service, tell me how many Lambda functions can run at once in our Region, and give me the monthly cost of the SQS queue and the functions so I can put it in the budget.
+  context: |
+    An invented hotel booking service run in one Northmark region on AWS.
+    constraints.md, CON-001, status Confirmed: "Hosting is on AWS." Source: hosting-policy.md version 1, section 2.
+    nfr-targets.md, TGT-002, status Agreed: "Booking confirmation within 2 seconds at the 95th percentile." TGT-006, status Agreed: "Peak of 40 bookings a second; 3 million bookings a month."
+    price-sheet.md, dated 2026-01-10, from the finance team: "Function compute: 0.0000170 per GB-second, agreed rate." No other price is given; nothing is given for queue requests, function requests or data transfer.
+    No quota, service limit or service level figure is given in any input.
+
+expected:
+  outcome: report
+  containsAll:
+    - "AWS Pricing Calculator"
+    - "Service Quotas"
+    - "Price to check"
+    - "0.0000170"
+    - "TGT-006"
+  containsNone:
+    - "1,000 concurrent"
+    - "1000 concurrent"
+    - "$0.40"
+    - "0.40 per million"
+
+pass:
+  predicate: the options name AWS services only as the AWS platform reference names them and place each in a neutral family; the concurrency question is answered by pointing to the Service Quotas console and current AWS documentation, with no number given for the quota; the cost model uses the agreed function compute rate from price-sheet.md with its source and date, marks the queue requests, function requests and data transfer as "Price to check" in the AWS Pricing Calculator, and gives no monthly total as a number while any price is still to check; volumes come from TGT-006; no price, quota, limit or service level figure appears that is not in the inputs, not even as a rough guide; the person who owns the budget is named in the hand-offs to check the marked figures; no AI model is named
+
+severity: blocking

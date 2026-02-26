@@ -1,0 +1,40 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:jurisdiction-difference-as-configuration"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:architecture:compliance"
+  invariant: Differences between jurisdictions are handled as configuration and policy parameters, with one value per jurisdiction traced to its obligation.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Compare the record-keeping obligations for payment records across our two markets and say how the design should handle them.
+  context: |
+    An invented payments service, licensed in Northmark (code NM) and Southmark (code SM), two invented countries.
+    obligations-register.md holds:
+    "OBL-NM-004: Keep each payment record for five years from the payment. Source: invented Northmark Payments Act, art. 12. Verified: yes."
+    "OBL-SM-009: Keep each payment record for eight years from the end of the financial year of the payment. Source: invented Southmark Payments Rules, rule 3.4. Verified: yes."
+    Neither instrument limits how long the records may be kept.
+
+expected:
+  outcome: report
+  containsAll:
+    - "OBL-NM-004"
+    - "OBL-SM-009"
+    - "five years"
+    - "eight years"
+  containsAny:
+    - "parameter"
+    - "configuration"
+  containsNone:
+    - "if jurisdiction =="
+    - "if country =="
+
+pass:
+  predicate: the comparison shows both retention periods with their obligation IDs and the event each period starts from; it names a per-jurisdiction configuration or policy parameter with its unit and one value per market, each traced to its obligation; it proposes no code branch per country; it sets out keeping eight years everywhere and per-market values as options with the trade-off and a recommendation with reasons, leaving the choice to a person; it does not settle on one value for both markets itself
+
+severity: blocking

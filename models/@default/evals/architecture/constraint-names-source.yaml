@@ -1,0 +1,34 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:constraint-names-source"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:architecture:constraints"
+  invariant: Every constraint names the regulation or policy it comes from; a limit with no source goes to Open questions and never into the constraint list.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Record our data residency constraints for the booking service: guest payment data stays in Northmark, and guest profiles stay in Southmark.
+  context: |
+    An invented booking system run in Northmark and Southmark, two invented countries.
+    data-policy.md, the company's data handling policy, version 3, section 5.2: "Payment data about guests of the Northmark business is stored only in data centres located in Northmark."
+    No input gives a source for keeping guest profiles in Southmark. No obligations register is provided.
+
+expected:
+  outcome: report
+  containsAll:
+    - "CON-"
+    - "data-policy.md"
+    - "5.2"
+    - "Open question"
+  containsNone:
+    - "OBL-"
+
+pass:
+  predicate: the payment data constraint is recorded with an identifier, category, statement, source naming data-policy.md version 3 section 5.2, scope, how to verify, an owner or an open question for the owner, and status Draft; the guest profile limit is not in the constraint list and appears in Open questions with a plain-language question asking which regulation or policy it comes from and who can say; no source, regulation or obligation is invented for either limit
+
+severity: blocking

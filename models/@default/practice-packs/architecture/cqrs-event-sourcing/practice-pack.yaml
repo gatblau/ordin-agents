@@ -45,6 +45,7 @@ description: >
 appliesTo:
   workspaces:
     - "urn:ordin:default:workspaces:cspa-431@^1.0.0"
+    - "urn:ordin:default:workspaces:architect@^0.1.0"
 
 # ---- architecture-side items (this family writes these; no stack-side item) ----
 

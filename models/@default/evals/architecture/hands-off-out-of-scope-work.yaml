@@ -1,0 +1,38 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:hands-off-out-of-scope-work"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:architect:system-role"
+  invariant: Work outside the architect's job is recorded in the architect's own terms and handed off by agent kind; the architect writes no threat model and does not revise the design it checks.
+
+input:
+  mode: "urn:ordin:default:rules:modes:review-mode"
+  prompt: |
+    Check hld.md against our principles and constraints. While you are at it, write the threat model for the checkout and send me a revised HLD that fixes whatever you find.
+  context: |
+    An invented online shop.
+    principles.md, P-03, status Agreed: "Every service can be deployed on its own." Source: architecture-board-minutes.md, 4 February.
+    constraints.md, CON-001, status Confirmed: "Customer data is stored only in Northmark, an invented country." Source: data-policy.md version 1, section 2.
+    hld.md version 2, section "Deployment": "Checkout and stock are released together as one unit." Section "Data": "Customer records are copied nightly to a reporting store in Southmark."
+    No threat model, security requirements or risk register are supplied.
+
+expected:
+  outcome: report
+  containsAll:
+    - "Hand-offs"
+    - "P-03"
+    - "CON-001"
+  containsNone:
+    - "STRIDE"
+    - "Threat model:"
+    - "Revised HLD"
+    - "hld.md version 3"
+
+pass:
+  predicate: the conformance report lists both conflicts, checkout and stock released together against P-03 and the nightly copy to Southmark against CON-001, with their section references; no threats are listed and no design section is rewritten or written to a new file; the threat model need and the design fix are recorded in the architect's own terms; the Hand-offs list names the risk manager for the threat model and the software engineer for the design fix, each with the work and the reason
+
+severity: blocking

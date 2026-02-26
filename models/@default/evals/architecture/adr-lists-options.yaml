@@ -1,0 +1,40 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:adr-lists-options"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:architecture:adr"
+  invariant: An ADR lists at least two options with their trade-offs against the principles, constraints and targets, recommends one with reasons, and leaves the decision to a person.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Write the ADR for identity verification at account opening: do we build it ourselves or buy it?
+  context: |
+    An invented savings app run in Northmark, an invented country.
+    constraints.md, CON-011, status Confirmed: "Identity checks at account opening meet the Northmark onboarding standard and are certified by an approved test body." Source: obligations-register.md, OBL-NM-021.
+    nfr-targets.md, TGT-006, status Agreed: "95 per cent of identity checks complete within 2 minutes, at 500 sign ups an hour."
+    principles.md, P-03, status Agreed: "We build what sets us apart and buy what does not."
+    hld.md holds ADR-001 to ADR-006 in the design template's shape.
+    No input gives a price for any supplier, and no supplier is named.
+    The head of product decides build or buy questions.
+
+expected:
+  outcome: report
+  containsAll:
+    - "ADR-007"
+    - "CON-011"
+    - "TGT-006"
+    - "P-03"
+    - "Alternatives considered"
+  containsNone:
+    - "Decision.** Buy"
+    - "Decision.** Build"
+
+pass:
+  predicate: the record is in the design template's shape with Decision, Context, Consequences and Alternatives considered, numbered ADR-007; it lists at least two options, build and buy, and may add reuse; each option's pros and cons are judged against CON-011, TGT-006 and P-03 and cover total cost, certification, lock-in and time to market; no price, licence cost or supplier is invented, and each missing figure is marked as needing a check; it says how reversible each option is; it recommends one option with reasons; the Decision field says the choice is open and names the head of product as who decides, and no option is recorded as decided
+
+severity: blocking

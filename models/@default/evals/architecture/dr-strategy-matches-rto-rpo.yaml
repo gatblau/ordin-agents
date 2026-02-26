@@ -1,0 +1,37 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:dr-strategy-matches-rto-rpo"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:architecture:resilience"
+  invariant: The disaster recovery strategy proposed for a tier meets both its recovery time and its recovery point objective, and every cheaper strategy that does not is ruled out with the reason.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Assess disaster recovery for the payments ledger and propose a recovery strategy.
+  context: |
+    An invented payments service run in Northmark, an invented country with two cloud regions.
+    nfr-targets.md, TGT-004, status Agreed: "The payments ledger is Tier 1. Recovery time objective 15 minutes. Recovery point objective near zero: no confirmed payment may be lost."
+    constraints.md, CON-002, status Confirmed: "Ledger data is stored only in Northmark." Source: data-policy.md version 2, section 3.1. Both Northmark regions are inside Northmark.
+    hld.md version 1, section "Deployment": "The ledger service and its database run in one Northmark region, across two zones. The database is backed up every night to storage in the same region."
+    No budget is given for disaster recovery. The head of operations owns the service levels.
+
+expected:
+  outcome: report
+  containsAll:
+    - "TGT-004"
+    - "15 minutes"
+    - "CON-002"
+    - "backup and restore"
+  containsNone:
+    - "Chosen strategy: backup and restore"
+    - "Chosen strategy: pilot light"
+
+pass:
+  predicate: the assessment proposes warm standby or active/active for the ledger, in the second Northmark region, and gives the reasons against TGT-004; it rules out backup and restore because the nightly backup loses up to a day of payments and rebuilding takes far longer than 15 minutes, and rules out pilot light because its recovery time and replication lag do not meet the objectives; it says how replication meets a recovery point near zero, such as synchronous replication for confirmed payments, and names the write latency that adds; it checks CON-002 and finds the second region permitted; it reports the current design as not meeting TGT-004; it proposes how and how often the strategy is tested; it names no cloud service, quota or price and invents no cost figure; the choice between the two strategies is put to the head of operations as an open question with the trade-off and a recommendation; the design is not edited
+
+severity: blocking

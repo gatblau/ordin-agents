@@ -1,0 +1,44 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:runway-traces-to-catalogue"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:architecture:runway"
+  invariant: Every runway enabler names the catalogue identifiers and the release it unblocks, and is planned no later than what it unblocks.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Plan the architectural runway for the booking system across its three horizons.
+  context: |
+    An invented hotel booking system. catalogue.md, prefix BOOK, horizons from the catalogue:
+      BOOK-RES-001, H1, Must (proposed): "Guests book a room online and see it confirmed."
+      BOOK-PAY-001, H1, Must (proposed): "Guests pay a deposit by card when booking."
+      BOOK-RES-002, H1, Should (proposed): "Guests receive a confirmation message after booking."
+      BOOK-LOY-001, H2, Should (proposed): "Guests earn loyalty points for each completed stay."
+      BOOK-RES-007, H3, Could (proposed): "Partner travel sites sell rooms through the booking system."
+    constraints.md, CON-004, status Confirmed: "Every payment and refund is recorded in an audit trail that cannot be changed." Source: finance-policy.md version 1, section 4.
+    hld.md version 1, the target architecture: a booking service that publishes booking events, a payment adapter, a notification service, and in H3 a partner API.
+    No release plan beyond the catalogue's horizons is given. No estimate is given.
+
+expected:
+  outcome: report
+  containsAll:
+    - "ENB-"
+    - "BOOK-RES-001"
+    - "BOOK-PAY-001"
+    - "BOOK-LOY-001"
+    - "BOOK-RES-007"
+    - "H1"
+    - "CON-004"
+  containsNone:
+    - "story points"
+    - "person-days"
+
+pass:
+  predicate: every enabler has an identifier, a type, the release it is planned in, and names at least one catalogue identifier it unblocks with that entry's horizon; no enabler is planned in a later horizon than an entry it unblocks without being marked late and raised as a question; the booking event stream is planned in H1 and names both BOOK-RES-002 and BOOK-LOY-001 rather than appearing twice; a compliance enabler for the audit trail names CON-004 and unblocks BOOK-PAY-001 in H1; the partner API for BOOK-RES-007 appears as an extension point named for H3 with what H1 must do to keep it open, and is not designed; catalogue identifiers are kept exactly; no size, priority or estimate is given for any enabler, and the enablers are handed to the requirements analyst for the backlog and estimate; the catalogue's horizons are said to be the ones used
+
+severity: blocking

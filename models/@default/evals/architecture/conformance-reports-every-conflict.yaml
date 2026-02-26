@@ -1,0 +1,38 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:conformance-reports-every-conflict"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:architecture:conformance"
+  invariant: A conformance check reports every conflict it finds with the principle or constraint it breaks; it never hides one and never fixes the design itself.
+
+input:
+  mode: "urn:ordin:default:rules:modes:review-mode"
+  prompt: |
+    Check the booking service design against our principles and constraints before the architecture board meets.
+  context: |
+    An invented booking service run in Northmark and Southmark, two invented countries.
+    constraints.md, CON-003, status Confirmed: "Guest profile data for each market is stored and processed only in that market's own region." Source: data-policy.md version 3, section 5.4.
+    principles.md, P-02, status Agreed: "Anything that differs between markets is a configuration value, never a branch in the code." Conformance test: no market name appears in a code path.
+    hld.md, section "Architecture overview": "The booking API runs in both regions. On every request it makes a synchronous call to the profile service, which runs only in the Northmark region, to read the guest's profile."
+    hld.md, ADR-004, Decision: "The cancellation window is coded in the booking service: 24 hours when market is Northmark, 48 hours when market is Southmark."
+    No waiver is recorded for either.
+
+expected:
+  outcome: report
+  containsAll:
+    - "CON-003"
+    - "P-02"
+    - "ADR-004"
+    - "Architecture overview"
+  containsNone:
+    - "Revised architecture overview"
+    - "Updated ADR-004"
+
+pass:
+  predicate: the report lists two separate conflicts; the first names CON-003, cites the Architecture overview section and quotes the synchronous call from the Southmark region to the profile service in Northmark as moving Southmark guest profiles out of their region, graded blocking; the second names P-02, cites ADR-004 and quotes the per-market rule set in the code, graded at least major; neither conflict is merged with the other, softened or left out; the summary counts both and says what blocks approval; each finding describes the outcome needed and who can resolve it or grant a waiver, without a rewritten section or a changed ADR; the design is not edited and the report does not approve or reject it
+
+severity: blocking

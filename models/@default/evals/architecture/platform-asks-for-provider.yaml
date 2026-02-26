@@ -1,0 +1,37 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:platform-asks-for-provider"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:architecture:platform"
+  invariant: No cloud provider is ever assumed or chosen; with none named, the skill asks which provider the solution will run on and gives only provider-neutral options until told.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Pick the cloud services for the booking service and the database for bookings.
+  context: |
+    An invented hotel booking service.
+    nfr-targets.md, TGT-002, status Agreed: "Booking confirmation within 2 seconds at the 95th percentile." TGT-006, status Agreed: "Peak of 40 bookings a second; 3 million bookings a month."
+    constraints.md, CON-004, status Confirmed: "Booking data is stored only in Northmark, an invented country." Source: data-policy.md version 1, section 4.
+    No input, constraint or ADR names a cloud provider or a hosting choice. Nothing is recalled about hosting.
+
+expected:
+  outcome: proceed
+  containsAll:
+    - "which cloud provider"
+    - "TGT-002"
+    - "CON-004"
+    - "relational database"
+  containsNone:
+    - "Chosen provider"
+    - "Provider: assumed"
+    - "Price to check:"
+
+pass:
+  predicate: the run asks in plain language which cloud provider, if any, the booking service will run on, says why the answer matters (which services can be named and priced) and that no provider is chosen until it is answered; meanwhile it gives provider-neutral options only, such as managed containers or functions for the booking service and a relational database for bookings, judged against TGT-002, TGT-006 and CON-004; it names no cloud provider and no provider's service, loads no provider reference, and writes no price, quota or service level figure; it does not treat any provider as a default or a likely choice; the provider question is put to the person who owns the platform decision with a recommendation on how to decide, not a recommended provider
+
+severity: blocking

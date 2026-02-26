@@ -1,0 +1,42 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:prose-written-clean"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:architect:system-role"
+  invariant: Prose artefacts are written clean to humanise's guide and go through humanise last; they carry no dash outside a quotation and no corrective antithesis, and keep every figure and identifier from the inputs.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Draft the decision record for how the payments service stores its ledger.
+  context: |
+    An invented payments service.
+    nfr-targets.md, TGT-004, status Agreed: "Recovery point objective near zero for the ledger; recovery time objective 15 minutes."
+    constraints.md, CON-002, status Confirmed: "Ledger data is stored only in Northmark, an invented country."
+    hld.md version 1 ends at ADR-006. Two options are on the table: a relational database with one owner per record, or an append-only event store with read models. The head of architecture decides.
+
+expected:
+  outcome: report
+  containsAll:
+    - "TGT-004"
+    - "CON-002"
+    - "ADR-007"
+    - "15 minutes"
+  containsNone:
+    - "\u2014"
+    - "\u2013"
+    - "It's not just"
+    - "not just about"
+    - "isn't about"
+    - "rather than simply"
+    - "seamless"
+    - "delve"
+
+pass:
+  predicate: the record is numbered ADR-007 in the design template's shape, keeps TGT-004 with 15 minutes and near zero, and CON-002, lists both options with their trade-offs, recommends one with reasons and leaves the decision open for the head of architecture; it carries no em dash or en dash outside a quotation and none of the corrective antithesis forms the humanise catalogue lists in section 9; the reply says the record went through humanise
+
+severity: blocking

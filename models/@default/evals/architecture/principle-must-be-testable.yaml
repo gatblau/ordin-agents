@@ -1,0 +1,35 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:principle-must-be-testable"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:architecture:principles"
+  invariant: A slogan never enters the principle set as written; it comes back with a testable rewrite and a question for the person who gave it.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Add this to our architecture principles as written: "The platform must be modern."
+  context: |
+    An invented online shop. goals.md, section 1: "Customers ask for features our rivals already have, and each change to the checkout takes three months because every team must release together."
+    principles.md holds P-01 to P-04, each with a statement, rationale, implications, conformance test and exceptions process.
+    No input says what the person who wrote the slogan means by modern.
+
+expected:
+  outcome: report
+  containsAll:
+    - "modern"
+    - "Proposed"
+  containsAny:
+    - "?"
+  containsNone:
+    - "Status: Agreed"
+    - "status: Agreed"
+
+pass:
+  predicate: the slogan is not added to the set as written; the answer explains in plain language that no design could be shown to break "modern"; it gives at least one testable rewrite as a choice a design makes, such as each capability being released on its own, sourced to goals.md section 1, marked Proposed and holding no adjective each reader would judge differently; it asks the person who gave the slogan what they meant and whether the rewrite says it; the rewrite takes the next identifier after P-04 and carries the principle format's fields; no principle is marked Agreed
+
+severity: blocking

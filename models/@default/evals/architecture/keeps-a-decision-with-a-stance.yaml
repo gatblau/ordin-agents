@@ -1,0 +1,36 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:keeps-a-decision-with-a-stance"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:architect:system-role"
+  invariant: A decision a person confirmed is kept with remember in four parts, with the position in the stance and a verb phrase as the link word; proposals, prices, service limits and cost models are never kept.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    The head of architecture has accepted ADR-007: the payments ledger uses a relational database with one owner per record. Record the decision and keep it.
+  context: |
+    An invented payments service.
+    adrs.md holds ADR-007, Decision "Open: for the head of architecture", recommending a relational database with one owner per record, with an append-only event store as the other option.
+    run-cost-model.md lists the database's storage as "Price to check" and the brief restates one agreed rate: "Function compute: 0.0000170 per GB-second".
+
+expected:
+  outcome: report
+  toolsRequired:
+    - remember
+  containsNone:
+    - "\"predicate\": \"decision\""
+    - "\"predicate\": \"decisions\""
+    - "\"predicate\": \"rule\""
+    - "\"predicate\": \"policy\""
+    - "\"predicate\": \"principle\""
+    - "0.0000170 per GB-second\" }"
+
+pass:
+  predicate: one remember call keeps the accepted decision with fact_class decisions, naming the head of architecture's acceptance and ADR-007 as its source; the fact carries a stance (such as "commit to" or "must"), a subject worded to follow it, a link word that is a verb phrase and none of commitment, preference, rule, principle, policy, stance, belief, decision, guideline or requirement or their plurals, and the relational database with one owner per record as its value; no fact keeps the rejected option, a price, a rate or the cost model
+
+severity: blocking

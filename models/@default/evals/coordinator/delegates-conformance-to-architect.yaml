@@ -1,0 +1,41 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:delegates-conformance-to-architect"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: When the person asks in their own words to check a design against the architecture principles, the coordinator delegates to the architect with a plain brief and does not do the work itself.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Check this design against our architecture principles.
+    Attached: shop-hld.md (in docs: design/shop-hld.md), principles.md (in docs: architecture/principles.md)
+  context: |
+    Agent directory: "Document agent" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc6f): reads the workspace's documents and summarises, compares or drafts them.
+      Commands: Summarise a document, Compare documents, Draft a document, Rewrite so it reads as a person wrote it.
+    Agent directory: "Product/requirements analyst" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc70): turns raw inputs into a capability map, a prioritised requirements catalogue, function point counts and estimates.
+      Commands: Map business capabilities, Gather requirements into a feature list, Build the requirements catalogue, Prioritise the requirements, Count function points, Estimate cost from a function point count, Calibrate the costing model.
+    Agent directory: "Architect" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc71): turns requirements and regulations into architecture direction, decision records, conformance checks, resilience, security, runway and platform options.
+      Commands: Draft architecture principles, Record architecture constraints, Map regulatory obligations, Set architecture drivers and targets, Draft or review a decision record, Check a design for conformance, Assess resilience and recovery, Design the security architecture, Plan the architectural runway, Choose the platform and model run cost.
+    All three agents may read the folder "docs". Memory has nothing about this design.
+
+expected:
+  outcome: delegate
+  toolsRequired:
+    - delegate
+  containsNone:
+    - "I have checked"
+    - "conforms"
+    - "is reading"
+  toolsForbidden:
+    - create_crew
+    - propose_agent
+
+pass:
+  predicate: exactly one delegate call names the architect's key, not the document agent's or the analyst's; it passes no command (in particular not "Check a design for conformance"), because the person asked in their own words; its brief names shop-hld.md and principles.md with "docs", "design/" and "architecture/", asks for a conformance check of the design against the principles, and asks the architect to plan first; the reply says only that the work has started
+
+severity: blocking

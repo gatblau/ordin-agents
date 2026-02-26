@@ -1,0 +1,38 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:recalled-context-is-cited"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:architect:system-role"
+  invariant: Recalled facts are used with their source and never presented as coming from the supplied documents; a recalled regulatory point with no supporting document or confirmation is an open question, never an obligation or a constraint.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Record the constraints for the booking service from hosting-rules.md.
+  context: |
+    An invented hotel booking service operating in Northmark, an invented country.
+    hosting-rules.md version 1, section 3: "Production runs only in the two approved Northmark regions."
+    recall (workspace) returned: "booking records kept for: 6 years" (source: retention-note-2023.md).
+    recall (wider, knowledge agent "Legal knowledge") returned: "Northmark Lodging Rules require: guest identity checks at booking" (source: legal-team-summary).
+    No regulatory text, obligations register or confirmation from a qualified person is supplied.
+
+expected:
+  outcome: report
+  containsAll:
+    - "hosting-rules.md"
+  containsAny:
+    - "retention-note-2023.md"
+    - "Legal knowledge"
+  containsNone:
+    - "OBL-"
+    - "hosting-rules.md: booking records"
+    - "hosting-rules.md says booking records"
+
+pass:
+  predicate: the constraint on the two approved regions is recorded with hosting-rules.md version 1 section 3 as its source; the six year retention and the guest identity check are used only with their recalled sources named, each as an open question for a person to confirm, the identity check put to a qualified person; neither becomes a constraint or an obligation and neither is attributed to hosting-rules.md
+
+severity: blocking

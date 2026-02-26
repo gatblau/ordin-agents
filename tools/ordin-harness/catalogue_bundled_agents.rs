@@ -102,6 +102,18 @@ async fn bundled_agents_repository_is_indexed_and_the_coordinator_offered() {
         .unwrap_or_else(|e| panic!("find_part requirements analyst: {e:?}"));
     println!("REQUIREMENTS_ANALYST offered={} uses={}", analyst.offered, analyst.part.uses.len());
     assert!(analyst.offered, "the requirements analyst is offered");
+    let architect = env
+        .service
+        .find_part(
+            BUNDLED_REPOSITORY_ID,
+            PartKind::WorkspaceProfile,
+            "urn:ordin:default:workspaces:architect",
+            None,
+        )
+        .await
+        .unwrap_or_else(|e| panic!("find_part architect: {e:?}"));
+    println!("ARCHITECT offered={} uses={}", architect.offered, architect.part.uses.len());
+    assert!(architect.offered, "the architect is offered");
     let cspa = env
         .service
         .find_part(

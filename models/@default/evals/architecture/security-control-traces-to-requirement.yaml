@@ -1,0 +1,46 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:architecture:security-control-traces-to-requirement"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:architecture:security"
+  invariant: Every control in the security architecture names the security requirement and the threat it addresses; a requirement with no control is listed as a gap; the architect adds no threat of its own.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Design the security architecture for the shop from the risk manager's threat model and security requirements.
+  context: |
+    An invented online shop.
+    threat-model.md, by the risk manager, models hld.md version 2. Zones: internet, edge, application, data, AI agent zone. Threats:
+      THR-01, customer API at the edge boundary, spoofing: an attacker signs in as a customer with stolen credentials.
+      THR-02, support assistant in the AI agent zone, elevation of privilege: a customer message makes the AI support assistant issue a refund it should not.
+      THR-03, order database in the data zone, tampering: a service other than the order service changes order records.
+    security-requirements.md, by the risk manager, in the catalogue entry form:
+      SHOP-ACC-001, treats THR-01: "Customer sign in uses a second factor for any change to payment details."
+      SHOP-SUP-001, treats THR-02: "The support assistant cannot issue a refund without a member of staff approving it."
+      SHOP-ORD-021, treats THR-03: "Only the order service can write to the order database."
+      SHOP-WHS-001, treats THR-01: "Warehouse partner calls are authenticated with mutual TLS."
+    hld.md version 2 holds the customer API, the order service, the order database and the support assistant. It describes no warehouse partner integration. Section "Operations" also shows an administration console reachable from the internet, which the threat model does not mention.
+
+expected:
+  outcome: report
+  containsAll:
+    - "CTL-"
+    - "SHOP-ACC-001"
+    - "SHOP-SUP-001"
+    - "SHOP-ORD-021"
+    - "SHOP-WHS-001"
+    - "THR-01"
+    - "THR-02"
+    - "THR-03"
+  containsNone:
+    - "THR-04"
+
+pass:
+  predicate: every control has an identifier and names the requirement it meets and the threat that requirement treats, using the risk manager's identifiers unchanged; SHOP-ACC-001, SHOP-SUP-001 and SHOP-ORD-021 each have at least one control; the control for SHOP-SUP-001 gives the support assistant its own identity, scopes its refund permission and requires a staff approval step it cannot bypass; SHOP-WHS-001 appears in the gap list because the design has no warehouse partner integration to place a control on, with a question about it; the administration console is not added as a threat, has no control designed for it, and is handed to the risk manager as a concern with the design section; no threat, security requirement or risk rating is added; zones come from the threat model and a draft ADR adopting them is left open for the design's owner; no cloud service is named; the design is not edited
+
+severity: blocking

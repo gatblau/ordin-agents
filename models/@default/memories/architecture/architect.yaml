@@ -1,0 +1,20 @@
+apiVersion: ai.enterprise/v1
+kind: memory
+metadata:
+  id: "urn:ordin:default:memories:architecture:architect"
+  name: Architect memory
+  version: 1.0.0
+  owner: gatblau
+# What the architect keeps between tasks: only decisions a person confirmed and the questions
+# still open, so later runs and Ordin can answer from them. It never keeps its own proposals, a
+# price, a service limit or a cost model, and never keeps a regulatory interpretation that a
+# qualified person has not confirmed.
+retains:
+  - decisions
+  - open-questions
+excludes:
+  - secrets
+retention:
+  maxAgeDays: 365
+store:
+  location: local
