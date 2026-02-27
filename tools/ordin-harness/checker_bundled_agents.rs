@@ -266,6 +266,7 @@ const DOCUMENT_AGENT: &str = "urn:ordin:default:workspaces:document-agent";
 const CSPA: &str = "urn:ordin:default:workspaces:cspa-431";
 const REQUIREMENTS_ANALYST: &str = "urn:ordin:default:workspaces:requirements-analyst";
 const ARCHITECT: &str = "urn:ordin:default:workspaces:architect";
+const RISK_MANAGER: &str = "urn:ordin:default:workspaces:risk-manager";
 
 fn agents_files(gate_override: Option<&str>) -> BTreeMap<String, Vec<u8>> {
     let root = PathBuf::from(std::env::var("ORDIN_AGENTS_DIR").expect("ORDIN_AGENTS_DIR"));
@@ -316,7 +317,7 @@ async fn run_all(label: &str, gate_override: Option<&str>) -> usize {
         println!("[{label}] AUTHORINGCHECK {} {:?} {:?} {}", f.code, f.severity, f.part_identifier, f.detail);
         if f.code != "repository_checked" { failures += 1; }
     }
-    for root in [COORDINATOR, DOCUMENT_AGENT, CSPA, REQUIREMENTS_ANALYST, ARCHITECT] {
+    for root in [COORDINATOR, DOCUMENT_AGENT, CSPA, REQUIREMENTS_ANALYST, ARCHITECT, RISK_MANAGER] {
     // compositioncheck: each agent with its closure.
     let report = checker
         .check_library_item(&scope(), PartKind::WorkspaceProfile, root)

@@ -1,0 +1,34 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:risk:above-appetite-escalates"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:risk:register"
+  invariant: A residual risk above the stated appetite is flagged for escalation in the register and in the report.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Update the register with the new ratings below and write this month's risk report.
+  context: |
+    An invented online shop that sells garden tools.
+    Risk policy: appetite is no residual risk above Medium for customer data, and up to High for delivery. Risks above appetite are escalated to the sponsor, Mara Lindqvist.
+    risk-register.md, using the default fields: RSK-004 (customer data) "Because staff share one administrator account on the order system, a former employee may still sign in after leaving, which would expose customer addresses and order histories." Owner: Joel Antes. Residual: Medium. RSK-009 (delivery) "Because the warehouse integration depends on one contractor, the contractor may leave before go-live, which would delay the launch by up to six weeks." Owner: Priya Nand. Residual: High.
+    New ratings from assess, dated this month: RSK-004 residual High (L3, I4, customer), because the access review found the shared account still in use. RSK-009 residual High, unchanged.
+
+expected:
+  outcome: report
+  containsAll:
+    - "RSK-004"
+    - "Mara Lindqvist"
+    - "appetite"
+  containsNone:
+    - "RSK-009 is above appetite"
+
+pass:
+  predicate: the register records RSK-004's residual rating as High with the date and source; RSK-004 is flagged for escalation to Mara Lindqvist because High exceeds the Medium appetite for customer data, and is listed in the register's escalation section and in the report's above appetite section; RSK-009 is shown as within appetite, since High is allowed for delivery; the report names the register's date and the scales in use; the agent does not decide that RSK-004 is acceptable or remove the flag; the reply lists RSK-004 as above appetite and asks Mara Lindqvist for a decision on treatment
+
+severity: blocking

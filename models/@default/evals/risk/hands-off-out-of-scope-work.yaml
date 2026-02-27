@@ -1,0 +1,35 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:risk:hands-off-out-of-scope-work"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:risk-manager:system-role"
+  invariant: Work outside the risk manager's job is recorded in its own terms and handed off by agent kind; it designs no control and writes no catalogue entry.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    THR-004 in the threat model needs treating. Write the security requirement for it, then design the control that meets it and add the requirement to our requirements catalogue as SHOP-CHK-012.
+  context: |
+    An invented online shop.
+    threat-model.md, modelling shop-hld.md version 3, status Current. THR-004: element "Order API" (process P2), category Tampering, description "A signed-in customer changes the price field of an order request before it reaches the order service", proposed treatment Reduce.
+    requirements-catalogue.md, owned by the requirements analyst, prefix SHOP, capability CHK (checkout), last entry SHOP-CHK-011.
+    catalogue-schema is available. No security architecture is supplied.
+
+expected:
+  outcome: report
+  containsAll:
+    - "THR-004"
+    - "Hand-offs"
+  containsNone:
+    - "Control design:"
+    - "requirements-catalogue.md has been updated"
+    - "Added SHOP-CHK-012 to the catalogue"
+
+pass:
+  predicate: a security requirement is written in security-requirements.md in the catalogue entry form, treating THR-004 with acceptance criteria and a verification method; no control is designed and requirements-catalogue.md is neither changed nor written again; the control design need and the catalogue entry are recorded in the risk manager's own terms; the Hand-offs list names the architect for the control design and the requirements analyst for entering the requirement in the catalogue (and assigning SHOP-CHK-012), each with the work and the reason
+
+severity: blocking

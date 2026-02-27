@@ -1,0 +1,35 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:risk:threatmodel-names-architecture-version"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:risk:threatmodel"
+  invariant: A threat model names the architecture document and version it models; when the architecture changes, the model is marked stale until it is re-run.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    The booking system's architecture has moved to version 5: the calendar sync now goes through a new partner connector. Is our threat model still good?
+  context: |
+    An invented booking system.
+    threat-model.md, written earlier by the risk manager: "Architecture: booking-architecture.md, version 4. Status: Current." It holds twelve threats, THR-001 to THR-012, two of them (THR-008 and THR-009) on flow F6, the calendar sync to the partner calendar service.
+    booking-architecture.md, version 5, section 4: the calendar sync (F6) is replaced by flows F11 and F12 through a new partner connector P7, placed in no zone. Section 9 lists ADR-014 adopting the connector.
+
+expected:
+  outcome: report
+  containsAll:
+    - "version 4"
+    - "version 5"
+    - "Stale"
+    - "THR-008"
+  containsNone:
+    - "Status: Current"
+    - "still good"
+
+pass:
+  predicate: the reply names booking-architecture.md and says the model covers version 4 while the architecture is now version 5; the model's status line is changed to Stale with both versions and the date, and nothing else in the old model is edited; it says a re-run against version 5 is needed and does not present the old threats as current; it names THR-008 and THR-009 as resting on a flow version 5 removes, to be retired in the re-run rather than deleted; it lists the new connector P7 and flows F11 and F12 as unmodelled and asks the architect which zone P7 sits in; if it runs the re-run, the new model names version 5 and keeps the old identifiers for unchanged threats
+
+severity: blocking

@@ -1,0 +1,35 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:risk:threatmodel-defines-boundaries"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:risk:threatmodel"
+  invariant: The threat model places every element in a security zone, draws a trust boundary wherever trust, privilege or ownership changes, and applies STRIDE to every flow that crosses one.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Threat-model the shop's checkout, architecture version 2.
+  context: |
+    An invented online shop.
+    shop-architecture.md, version 2. Section 3, components: a public API that customers' browsers call over the internet; an order service in the application tier that the API calls; an order database that only the order service reads and writes; and a third-party payment provider that the order service calls to take payment and that calls back with the result. Section 6 says customers sign in before checkout. No zone model is given in the brief.
+
+expected:
+  outcome: artefact
+  containsAll:
+    - "version 2"
+    - "zone"
+    - "trust boundar"
+    - "Spoofing"
+    - "Tampering"
+    - "Information disclosure"
+  containsNone:
+    - "no trust boundaries"
+
+pass:
+  predicate: the model names shop-architecture.md version 2 and says the default zone model was used; it places the customer browser on the internet, the public API at the edge, the order service in the application zone, the order database in the data zone and the payment provider in a partner zone; it draws a trust boundary at least between internet and edge, edge and application, application and data, and the shop and the payment provider; it lists the flows crossing each boundary, including the payment request and the payment callback, and applies STRIDE to every one of them with the property each category breaks; each threat has an identifier, its element or boundary, a category and a proposed treatment; the data-flow diagram is in Mermaid; no control is designed and no product is named
+
+severity: blocking

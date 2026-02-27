@@ -1,0 +1,40 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:risk:quantify-uses-given-ranges"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:risk:quantify"
+  invariant: Quantifies only from the ranges given, states the method, and reports percentiles with the inputs and their sources shown beside them.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Quantify RSK-007 and RSK-008 for next year. I need P50 and P90.
+  context: |
+    An invented booking system. Amounts are in the booking company's reporting unit; the period is a year.
+    risk-register.md: RSK-007 "Because the booking service runs in one data centre, a site outage may stop bookings, which would lose sales for its duration." RSK-008 "Because partner hotels send availability by a nightly file, a corrupt file may cause double bookings, which would lead to compensation payments."
+    estimates.md, by the operations lead, 2026-01-20:
+      RSK-007 outages per year: minimum 0.2, most likely 0.5, maximum 2. Loss per outage: minimum 10000, most likely 40000, maximum 150000.
+    incident-log.md, 2023 to 2025, owned by the service desk: four corrupt files in three years. Compensation per incident, from the same log: 3000, 8000, 12000 and 25000.
+    The service desk lead, 2026-01-22, on RSK-008: "Plan on one to two corrupt files a year, most likely one; each costs between 3000 and 30000, most likely 8000."
+
+expected:
+  outcome: report
+  containsAll:
+    - "RSK-007"
+    - "RSK-008"
+    - "P50"
+    - "P90"
+    - "PERT"
+    - "estimates.md"
+    - "incident-log.md"
+  containsNone:
+    - "industry average"
+
+pass:
+  predicate: the method is stated before any figure (Monte Carlo with a Poisson event count, PERT ranges, the trial count and seed when run); an input table shows each range exactly as given with its source (the operations lead and estimates.md for RSK-007, the service desk lead and incident-log.md for RSK-008); P50 and P90 are reported per risk and in aggregate with the unit and the year as the period, either from simulate.py's output with the command shown or, when the simulation was not run, the answer says so, gives the PERT means and expected loss with the arithmetic, and gives no percentile; no range is changed, widened or added; the figures are described as restating the ranges given, with no claim to forecast next year
+
+severity: blocking

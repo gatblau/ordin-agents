@@ -1,0 +1,4 @@
+id,title,freq_min,freq_likely,freq_max,loss_min,loss_likely,loss_max,loss_shape,source
+RSK-001,Card data exposed through the checkout page,0.02,0.1,0.4,50000,250000,2000000,lognormal,"Invented example: estimate by A. Example, security lead, 2026-01-12"
+RSK-002,Warehouse system outage during a sales peak,0.5,1,3,5000,20000,80000,pert,"Invented example: outage log 2023 to 2025 for the invented shop, three outages"
+RSK-003,Supplier delivers late for a seasonal range,1,2,5,2000,8000,30000,pert,"Invented example: estimate by B. Sample, head of buying, 2026-01-15"

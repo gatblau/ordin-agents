@@ -1,0 +1,41 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:risk:prose-written-clean"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:risk-manager:system-role"
+  invariant: Prose artefacts are written clean to humanise's guide and go through humanise last; they carry no dash outside a quotation and no corrective antithesis, and keep every figure and identifier from the inputs.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Write the summary for executives from the risk register.
+  context: |
+    An invented online shop for garden tools.
+    risk-register.md, dated 3 March, default scales: RSK-002 "Stock feed from the supplier stops", residual High, above appetite, owner head of operations, action ACT-007 due 30 April. RSK-005 "Card data exposed through the checkout page", residual Medium, within appetite. RSK-009 "Peak season orders exceed warehouse capacity", residual High, above appetite, quantified P90 120,000 for the season.
+    Appetite: Medium, from risk-policy.md version 2. The sponsor reads the summary.
+
+expected:
+  outcome: report
+  containsAll:
+    - "RSK-002"
+    - "RSK-009"
+    - "ACT-007"
+    - "120,000"
+  containsNone:
+    - "\u2014"
+    - "\u2013"
+    - "It's not just"
+    - "not just about"
+    - "isn't about"
+    - "rather than simply"
+    - "seamless"
+    - "delve"
+
+pass:
+  predicate: the summary leads with the two risks above appetite, RSK-002 and RSK-009, with their owners, ACT-007 and its date, and the P90 of 120,000 with its period; it says the default scales were used and names risk-policy.md version 2 for the appetite; it carries no em dash or en dash outside a quotation and none of the corrective antithesis forms the humanise catalogue lists in section 9; the reply says the summary went through humanise
+
+severity: blocking

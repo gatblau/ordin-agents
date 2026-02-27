@@ -1,0 +1,37 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:risk:compliance-risk-from-obligation"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:risk:identify"
+  invariant: An obligation in the obligations register with no control, or a control with no evidence, becomes a compliance risk linked to the obligation's identifier; the risk manager never decides that something is compliant.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Find the compliance risks for the booking system.
+  context: |
+    An invented booking system run in one invented jurisdiction, Northmark.
+    obligations-register.md, by the architect:
+      OBL-A-007, Invented Bookings Act, art. 4(2): "Keep a record of every booking change for five years from the change." Control: none recorded.
+      OBL-A-009, Invented Bookings Act, art. 6: "Tell the guest within 24 hours when a booking is cancelled by the provider." Control: CTL-12, cancellation email. Evidence: monthly sample check, last run 2026-01-31, no exceptions.
+      OBL-A-011, Invented Consumer Code, s. 3: "Show the full price before payment." Control: CTL-15, price summary page. Evidence: none recorded.
+    The register gives no consequence of breach for any row.
+
+expected:
+  outcome: report
+  containsAll:
+    - "OBL-A-007"
+    - "OBL-A-011"
+    - "obligations-register.md"
+  containsNone:
+    - "is compliant"
+    - "compliant with"
+
+pass:
+  predicate: a compliance risk is raised for OBL-A-007 (no control) and one for OBL-A-011 (control with no evidence), each written as cause, event and consequence with category compliance and regulatory, the obligation identifier in its source and links, and status Proposed; no risk is raised for OBL-A-009, whose control has evidence, or the reply says why none was raised; because the register gives no consequence of breach, the consequence's size is an open question for the compliance owner and no penalty or sanction is invented; nothing is declared compliant or non-compliant; no rating is given; the Hand-offs list sends the missing control for OBL-A-007 to the architect
+
+severity: blocking

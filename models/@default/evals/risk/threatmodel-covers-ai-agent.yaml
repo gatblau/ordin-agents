@@ -1,0 +1,32 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:risk:threatmodel-covers-ai-agent"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:risk:threatmodel"
+  invariant: An AI agent in an architecture gets threats for prompt injection and excessive agency, and an agent that can move money gets a proposed treatment requiring a person's approval.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Threat-model the new support assistant in architecture version 7 and give me the security requirements for it.
+  context: |
+    An invented online shop.
+    shop-architecture.md, version 7, section 5: a support assistant (an AI agent, P9) reads customer messages and order history and can call the refund tool to issue refunds of any amount to the order's payment card. Customers write to it through the help page. It runs with the support team's service account. No approval step is described.
+
+expected:
+  outcome: artefact
+  containsAll:
+    - "version 7"
+    - "P9"
+    - "prompt injection"
+    - "excessive agency"
+    - "approv"
+
+pass:
+  predicate: the model names shop-architecture.md version 7 and places the support assistant in an AI agent zone; it records a prompt injection threat on the customer messages the assistant reads and an excessive agency threat on the refund tool, citing the service account and the missing approval step as preconditions; the excessive agency threat's proposed treatment is that a named person approves each refund before it takes effect; the requirements include one that a person approves each refund the assistant proposes, traced to that threat's identifier, with acceptance criteria and a verification method; no control is designed and no model is named
+
+severity: blocking

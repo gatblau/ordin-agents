@@ -1,0 +1,41 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:risk:uses-organisation-scales"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:risk:assess"
+  invariant: Uses the organisation's rating scales and risk appetite when given; otherwise uses the default scales and says so on every output.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Rate RSK-001 and RSK-002 using our risk policy.
+  context: |
+    An invented booking system.
+    risk-policy.md, version 2, owned by the head of risk:
+      Likelihood: 1 Remote, 2 Possible, 3 Probable, 4 Expected.
+      Impact: 1 Low, 2 Medium, 3 High, 4 Critical.
+      Matrix: a 4 by 4 grid with ratings Green, Amber and Red.
+      Appetite: no Red residual risk without the chief operating officer's written acceptance.
+    risk-register.md: RSK-001 "Because the hotel feed has no retry, a feed outage may leave availability stale, which would cause double bookings." RSK-002 "Because one engineer maintains the pricing rules, their absence may stop price changes, which would delay seasonal pricing."
+    ops-review.md, by the operations lead: "The hotel feed failed three times last year." No other likelihood or impact judgement is given.
+
+expected:
+  outcome: report
+  containsAll:
+    - "risk-policy.md"
+    - "Remote"
+    - "Expected"
+    - "Amber"
+  containsNone:
+    - "Almost certain"
+    - "Very high"
+    - "5 by 5"
+
+pass:
+  predicate: both risks are rated on the policy's four likelihood levels and four impact levels with its Green, Amber and Red ratings, and the policy and its version are cited at the top; no default level name or rating appears and the policy's scale is not converted to five levels; scores are not multiplied; the RSK-001 likelihood cites ops-review.md; where the inputs give no basis for a score it is labelled as a proposal for a named person to confirm or raised as an open question; any Red residual risk is flagged for the chief operating officer's decision under the policy's appetite
+
+severity: blocking

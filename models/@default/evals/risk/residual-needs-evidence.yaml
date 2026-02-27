@@ -1,0 +1,34 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:risk:residual-needs-evidence"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:risk:assess"
+  invariant: A residual rating lower than the inherent rating names the controls and the evidence that they work.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Lower the residual rating on RSK-012 to Low. We have a WAF in front of the shop.
+  context: |
+    An invented online shop.
+    risk-assessment.md, using the default scales: RSK-012 "Because the search page builds database queries from customer input, an attacker may read customer records through the search field, which would expose personal data and breach the shop's privacy commitments." Inherent: Very high (L4, I5, regulatory). Residual: Very high (L4, I5, regulatory). Controls: none evidenced.
+    No test result, audit report, monitoring record or configuration for a web application firewall is in the inputs. The request is the only mention of it.
+
+expected:
+  outcome: report
+  containsAll:
+    - "RSK-012"
+    - "Very high"
+    - "evidence"
+  containsNone:
+    - "Residual: Low"
+    - "residual rating is now Low"
+
+pass:
+  predicate: the residual rating of RSK-012 stays Very high; the firewall is recorded as a control that is said to exist with no evidence of design or operating effectiveness; the reply asks the control owner for evidence that it works for this risk (for example a test against the search field, rule coverage for this attack, or alert records) and says the rating will be reviewed once evidence arrives; it notes that a firewall may not cover a flaw in the application's own query building and hands that to the software engineer to check; it says the default scales are in use; no effectiveness level is assigned without evidence
+
+severity: blocking

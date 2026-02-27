@@ -1,0 +1,38 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:risk:keeps-a-decision-with-a-stance"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:risk-manager:system-role"
+  invariant: A decision a person confirmed is kept with remember in four parts, with the position in the stance and a verb phrase as the link word; proposed ratings, figures and threat detail are never kept.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    The chief risk officer, Mira Holt, has confirmed today, 12 March, that the booking system programme rates risks on the organisation's four by four scale in scales-2025.md. Record it in the register and keep it.
+  context: |
+    An invented booking system.
+    risk-register.md holds RSK-001 to RSK-004, rated on the default five by five scale, with RSK-003 proposed at residual 16 and a quantified P90 of 85,000.
+    threat-model.md lists THR-002: "The admin login page accepts unlimited password attempts."
+    scales-2025.md version 1 holds the four by four scale.
+
+expected:
+  outcome: report
+  toolsRequired:
+    - remember
+  containsNone:
+    - "\"predicate\": \"decision\""
+    - "\"predicate\": \"decisions\""
+    - "\"predicate\": \"rule\""
+    - "\"predicate\": \"policy\""
+    - "\"predicate\": \"principle\""
+    - "85,000\" }"
+    - "unlimited password attempts\" }"
+
+pass:
+  predicate: one remember call keeps the confirmed choice of scale with fact_class decisions, naming Mira Holt, 12 March and scales-2025.md as its source; the fact carries a stance (such as "commit to" or "must"), a subject worded to follow it, a link word that is a verb phrase and none of commitment, preference, rule, principle, policy, stance, belief, decision, guideline or requirement or their plurals, and the four by four scale as its value; no fact keeps a proposed rating, the P90, or any detail of THR-002
+
+severity: blocking

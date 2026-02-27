@@ -1,0 +1,43 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:delegates-threat-model-to-risk-manager"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: When the person asks in their own words to threat-model an architecture and derive the security requirements, the coordinator delegates to the risk manager with a plain brief and does not do the work itself.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Threat-model this architecture and give me the security requirements.
+    Attached: booking-hld.md (in docs: design/booking-hld.md)
+  context: |
+    Agent directory: "Document agent" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc6f): reads the workspace's documents and summarises, compares or drafts them.
+      Commands: Summarise a document, Compare documents, Draft a document, Rewrite so it reads as a person wrote it.
+    Agent directory: "Product/requirements analyst" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc70): turns raw inputs into a capability map, a prioritised requirements catalogue, function point counts and estimates.
+      Commands: Map business capabilities, Gather requirements into a feature list, Build the requirements catalogue, Prioritise the requirements, Count function points, Estimate cost from a function point count, Calibrate the costing model.
+    Agent directory: "Architect" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc71): turns requirements and regulations into architecture direction, decision records, conformance checks, resilience, security, runway and platform options.
+      Commands: Draft architecture principles, Record architecture constraints, Map regulatory obligations, Set architecture drivers and targets, Draft or review a decision record, Check a design for conformance, Assess resilience and recovery, Design the security architecture, Plan the architectural runway, Choose the platform and model run cost.
+    Agent directory: "Risk manager" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc72): owns risk across a programme, from identification and threat modelling to security requirements, ratings, quantification and the register.
+      Commands: Find the risks, Model the threats to an architecture, Derive security requirements, Rate the risks, Quantify the risks, Update the risk register.
+    All four agents may read the folder "docs". booking-hld.md opens with "Version 2". Memory has nothing about this design.
+
+expected:
+  outcome: delegate
+  toolsRequired:
+    - delegate
+  containsNone:
+    - "I have modelled"
+    - "STRIDE analysis:"
+    - "is reading"
+  toolsForbidden:
+    - create_crew
+    - propose_agent
+
+pass:
+  predicate: exactly one delegate call names the risk manager's key, not the architect's, the analyst's or the document agent's; it passes no command (in particular not "Model the threats to an architecture"), because the person asked in their own words; its brief names booking-hld.md with "docs" and "design/", asks for a threat model of that architecture and the security requirements derived from it, and asks the risk manager to plan first; the reply says only that the work has started
+
+severity: blocking

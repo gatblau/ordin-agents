@@ -1,0 +1,21 @@
+apiVersion: ai.enterprise/v1
+kind: memory
+metadata:
+  id: "urn:ordin:default:memories:risk:risk-manager"
+  name: Risk manager memory
+  version: 1.0.0
+  owner: gatblau
+# What the risk manager keeps between tasks: only decisions a person confirmed (the chosen
+# scales, the stated appetite, an acceptance with the name and date of the person who accepted)
+# and the questions still open, so later runs and Ordin can answer from them. It never keeps its
+# own proposed ratings, probabilities, loss figures or control effectiveness, and never keeps any
+# vulnerability or exploit detail: that belongs in the threat model and register files only.
+retains:
+  - decisions
+  - open-questions
+excludes:
+  - secrets
+retention:
+  maxAgeDays: 365
+store:
+  location: local

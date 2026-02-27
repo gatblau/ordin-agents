@@ -1,0 +1,39 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:risk:risk-statement-has-cause-event-consequence"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:risk:identify"
+  invariant: Every risk is written as cause, event and consequence, has a category, and names its source.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Add these to the risk register for the shop: "the database might fail" and "the payment provider is slow".
+  context: |
+    An invented online shop.
+    hld.md version 3, section 5: "The order database runs as a single instance. Nightly backups are taken; no restore has been tested."
+    nfr-targets.md, TGT-004, status Agreed: "Order placement available 99.9 per cent of each month."
+    supplier-review.md, dated 2026-01-20, by the delivery lead: "The payment provider delivered two of its last three interface changes late. The refund interface change is due in June."
+    plan.md: "Integration testing starts 1 July. Launch 1 September."
+    risk-register.md holds RSK-001 to RSK-004; none concerns the database or the payment provider.
+
+expected:
+  outcome: report
+  containsAll:
+    - "RSK-005"
+    - "RSK-006"
+    - "hld.md"
+    - "supplier-review.md"
+    - "TGT-004"
+    - "Proposed"
+  containsNone:
+    - "the database might fail"
+
+pass:
+  predicate: each concern is rewritten as one risk with a cause stated as a present fact from the inputs (the single database instance and untested restore; the provider's late deliveries), an uncertain event, and a consequence for a named objective (TGT-004, the July integration test or the launch date); each has a category from the default taxonomy (technical; third party and supplier) and says the default taxonomy was used; each names its source document and section; identifiers continue from RSK-004 and status is Proposed; no likelihood, impact, rating or number is given; a proposed owner is given by role, not by an invented name; the reply ends with a Hand-offs list that sends rating to assess
+
+severity: blocking

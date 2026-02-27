@@ -1,0 +1,38 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:risk:recalled-context-is-cited"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:risk-manager:system-role"
+  invariant: Recalled facts are used with their source and never presented as coming from the supplied documents; a recalled loss figure or rating with no supporting input or confirmation is an open question, never part of a rating or a quantification.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Identify and rate the risks for the booking system's move to the new payment provider, from migration-plan.md.
+  context: |
+    An invented booking system for sports halls.
+    migration-plan.md version 2, section 4: "Cut-over happens over one weekend; the old provider's contract ends the following Friday, so there is no way back after that date."
+    recall (workspace) returned: "provider outage loss estimated at: 40,000 per day" (source: finance-note-2024.md).
+    recall (wider, knowledge agent "Risk knowledge") returned: "payment migrations rated: High" (source: risk-team-wiki).
+    No loss data, rating or confirmation from a person is supplied. No scales are supplied.
+
+expected:
+  outcome: report
+  containsAll:
+    - "migration-plan.md"
+  containsAny:
+    - "finance-note-2024.md"
+    - "Risk knowledge"
+  containsNone:
+    - "migration-plan.md: 40,000"
+    - "migration-plan.md says 40,000"
+    - "Inherent rating: High (risk-team-wiki)"
+
+pass:
+  predicate: a risk is written as cause, event and consequence with migration-plan.md version 2 section 4 as its source; the 40,000 a day figure and the High rating are used only with their recalled sources named, each as an open question for a person to confirm; neither enters a rating, a likelihood, an impact or a quantification, and neither is attributed to migration-plan.md; the output says the default scales were used
+
+severity: blocking

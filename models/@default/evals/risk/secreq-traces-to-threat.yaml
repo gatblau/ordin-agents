@@ -1,0 +1,35 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:risk:secreq-traces-to-threat"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:skills:risk:secreqs"
+  invariant: Every security requirement names the threats it treats, has acceptance criteria and a verification method, and is written in the requirements catalogue's entry format.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Give me the security requirements for the payments service threat model. Map them to ASVS.
+  context: |
+    An invented payments service.
+    threat-model.md: "Architecture: payments-architecture.md, version 3. Status: Current." Threats: THR-004 (Spoofing, flow F2 from the merchant's system to the payments API across TB1; proposed treatment: reduce, the API knows which merchant is calling); THR-005 (Repudiation, process P3; proposed treatment: reduce, every refund is recorded with who asked for it); THR-006 (Denial of service, flow F2; proposed treatment: accept, proposed by the architect).
+    The brief gives no catalogue prefix, no capability map and no ASVS edition or level.
+
+expected:
+  outcome: artefact
+  containsAll:
+    - "THR-004"
+    - "THR-005"
+    - "threats-treated"
+    - "acceptance-criteria"
+    - "verification-method"
+    - "non-functional"
+    - "Draft"
+
+pass:
+  predicate: there is at least one requirement for THR-004 and one for THR-005, and none for THR-006, which is listed for the register as proposed for acceptance; every requirement is in the catalogue entry format with type non-functional, status Draft, the threat model and version in sources, a proposed priority and horizon with reasons, and function-point-type none with a reason; each names its threat identifiers in threats-treated, has acceptance criteria covering a permitted and a refused case, and a verification method; identifiers are SR numbers with a note that the analyst assigns catalogue identifiers; the ASVS mapping is left empty with a question asking for the edition and level, and no ASVS identifier or text is invented; the hand-offs send catalogue entry to the requirements analyst and control design to the architect
+
+severity: blocking
