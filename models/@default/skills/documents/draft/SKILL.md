@@ -5,7 +5,7 @@ metadata:
   id: "urn:ordin:default:skills:documents:draft"
   name: Draft a document
   description: "A new document written from the brief and the documents it builds on, as a new file the person reviews."
-  version: 0.2.0
+  version: 0.2.1
   owner: gatblau
 description: >
   Drafts a new document (a letter, a brief, a report, a proposal, a policy section, an email) from
@@ -49,4 +49,4 @@ The reply says which way it went: passed as written, or which paragraphs were re
 
 ## Output
 
-A new file in the run's folder (Markdown unless the brief names another format), named after what it is (`Reply to Kestrel on Q3 rates — draft.md`), and a reply to Ordin that names the file, lists any placeholders left for the person, and says which sources it used.
+A new file in the folder your system role names (Markdown unless the brief names another format), named after what it is (`Reply to Kestrel on Q3 rates — draft.md`), and a reply to Ordin that names the file, lists any placeholders left for the person, and says which sources it used. When your system role leaves no folder to write in, the whole draft goes in the reply instead.

@@ -5,7 +5,7 @@ metadata:
   id: "urn:ordin:default:skills:documents:compare"
   name: Compare documents
   description: "What differs between two documents or two versions of one, where, and what each difference changes for the reader."
-  version: 0.2.0
+  version: 0.2.1
   owner: gatblau
 description: >
   Compares two documents, or two versions of one document, and reports what differs, where, and
@@ -50,4 +50,4 @@ The reply says which way it went: passed as written, or which paragraphs were re
 
 ## Output
 
-A new Markdown file named `<first> vs <second> — comparison.md` in the run's folder, and a reply to Ordin that names the file and gives the answer-first sentence.
+A new Markdown file named `<first> vs <second> — comparison.md` in the folder your system role names, and a reply to Ordin that names the file and gives the answer-first sentence. When your system role leaves no folder to write in, the whole comparison goes in the reply instead.

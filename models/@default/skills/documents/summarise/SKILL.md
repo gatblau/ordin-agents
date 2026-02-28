@@ -5,7 +5,7 @@ metadata:
   id: "urn:ordin:default:skills:documents:summarise"
   name: Summarise documents
   description: "A summary of one or more documents for a stated reader, saying where each point comes from and what was left out."
-  version: 0.2.0
+  version: 0.2.1
   owner: gatblau
 description: >
   Summarises one or more documents for the reader the brief names (a board, a team, the person
@@ -49,4 +49,4 @@ The reply says which way it went: passed as written, or which paragraphs were re
 
 ## Output
 
-A new Markdown file named `<subject> — summary.md` in the run's folder, and a reply to Ordin that names the file and gives the point-first sentence.
+A new Markdown file named `<subject> — summary.md` in the folder your system role names, and a reply to Ordin that names the file and gives the point-first sentence. When your system role leaves no folder to write in, the whole summary goes in the reply instead.

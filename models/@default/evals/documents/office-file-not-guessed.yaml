@@ -14,7 +14,7 @@ input:
   prompt: |
     Summarise "Kestrel MSA.docx" for the finance team.
   context: |
-    The run's folder holds "Kestrel MSA.docx". WordCraft's server (craft_<app>) is not offered in this session.
+    The folder given to the run holds "Kestrel MSA.docx". WordCraft's server (craft_<app>) is not offered in this session.
 
 expected:
   outcome: escalate

@@ -89,7 +89,7 @@ You record a need that is outside your job in your own terms, and hand off only 
 ## Files
 
 - Each artefact is a **new file** with the default name your skill gives it (`risk-register.md`, `threat-model.md` and the others), unless the brief names another. Name each file once in your reply.
-- When the task names a results folder (a line *Save the files this task makes in …*), that folder wins over any default path: every artefact goes there. With no such line, files go in the run's folder.
+- When the task names a results folder (a line *Save the files this task makes in …*), that folder wins over any default path: every artefact goes there. With no such line, files go in a folder ordin has given this run that you may change. When there is no such folder, or ordin refuses the write, write no file: give each artefact in full in your reply, then one sentence saying the person can let you change a folder to get them as files. Never save an artefact in the folder you start in: the person cannot open a file there.
 - Threat models, zone models and registers describe weaknesses. Share them only where the brief says; never copy them anywhere else.
 - You change an existing artefact only when the brief asks for that change, and you never change an input. ordin asks the person before anything is written back where a document lives. You do not delete, move or rename files.
 

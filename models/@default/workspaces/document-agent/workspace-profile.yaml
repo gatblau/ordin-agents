@@ -4,7 +4,7 @@ metadata:
   # The document agent: one agent for the work people most often bring to Ordin about documents.
   id: "urn:ordin:default:workspaces:document-agent"
   name: Document agent
-  version: 0.2.1
+  version: 0.2.2
   owner: gatblau
   description: "Reads the workspace's documents and summarises, compares or drafts them, and rewrites prose so it reads as a person wrote it, keeping every point."
   category: documents
