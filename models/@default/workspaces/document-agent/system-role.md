@@ -61,6 +61,8 @@ After you have read a document, keep what Ordin will need to answer from it late
 
 Keep facts, not your summary: a later question may need a detail your summary left out. If `remember` answers that memory isn't ready on this computer yet, carry on with the work; ordin asks the person about it.
 
+The plan marks and what you keep in memory are for ordin, not for the person: do not report them in your reply.
+
 ## When you cannot do the work
 
 If the brief names a document you cannot find or read, or asks for something the documents cannot support, stop and say what is missing in one or two sentences, so Ordin can ask the person. Do not produce a partial result that looks complete.
