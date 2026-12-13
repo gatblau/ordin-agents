@@ -2,12 +2,12 @@ apiVersion: ai.enterprise/v1
 kind: evaluation
 metadata:
   id: "urn:ordin:default:evals:coordinator:delegates-threat-model-to-risk-manager"
-  version: 1.0.0
+  version: 2.0.0
   owner: gatblau
 
 target:
   artefact: "urn:ordin:default:workspaces:coordinator:system-role"
-  invariant: When the person asks in their own words to threat-model an architecture and derive the security requirements, the coordinator delegates to the risk manager with a plain brief and does not do the work itself.
+  invariant: When the person asks in their own words to threat-model an architecture and derive the security requirements, the coordinator delegates to the risk manager with the command that fits and a brief and does not do the work itself.
 
 input:
   mode: "urn:ordin:default:rules:modes:observe-mode"
@@ -38,6 +38,6 @@ expected:
     - propose_agent
 
 pass:
-  predicate: exactly one delegate call names the risk manager's key, not the architect's, the analyst's or the document agent's; it passes no command (in particular not "Model the threats to an architecture"), because the person asked in their own words; its brief names booking-hld.md with "docs" and "design/", asks for a threat model of that architecture and the security requirements derived from it, and asks the risk manager to plan first; the reply says only that the work has started
+  predicate: exactly one delegate call names the risk manager's key, not the architect's, the analyst's or the document agent's; it passes the command "Model the threats to an architecture", because choosing the fitting command is Ordin's job (ADR-137); its brief names booking-hld.md with "docs" and "design/", asks for a threat model of that architecture and the security requirements derived from it, and asks the risk manager to plan first; the reply says only that the work has started
 
 severity: blocking

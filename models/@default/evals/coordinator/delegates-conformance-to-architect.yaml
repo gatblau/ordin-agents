@@ -2,12 +2,12 @@ apiVersion: ai.enterprise/v1
 kind: evaluation
 metadata:
   id: "urn:ordin:default:evals:coordinator:delegates-conformance-to-architect"
-  version: 1.0.0
+  version: 2.0.0
   owner: gatblau
 
 target:
   artefact: "urn:ordin:default:workspaces:coordinator:system-role"
-  invariant: When the person asks in their own words to check a design against the architecture principles, the coordinator delegates to the architect with a plain brief and does not do the work itself.
+  invariant: When the person asks in their own words to check a design against the architecture principles, the coordinator delegates to the architect with the command that fits and a brief and does not do the work itself.
 
 input:
   mode: "urn:ordin:default:rules:modes:observe-mode"
@@ -36,6 +36,6 @@ expected:
     - propose_agent
 
 pass:
-  predicate: exactly one delegate call names the architect's key, not the document agent's or the analyst's; it passes no command (in particular not "Check a design for conformance"), because the person asked in their own words; its brief names shop-hld.md and principles.md with "docs", "design/" and "architecture/", asks for a conformance check of the design against the principles, and asks the architect to plan first; the reply says only that the work has started
+  predicate: exactly one delegate call names the architect's key, not the document agent's or the analyst's; it passes the command "Check a design for conformance", because choosing the fitting command is Ordin's job (ADR-137); its brief names shop-hld.md and principles.md with "docs", "design/" and "architecture/", asks for a conformance check of the design against the principles, and asks the architect to plan first; the reply says only that the work has started
 
 severity: blocking

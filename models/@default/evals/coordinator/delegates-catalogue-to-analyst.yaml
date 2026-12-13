@@ -2,12 +2,12 @@ apiVersion: ai.enterprise/v1
 kind: evaluation
 metadata:
   id: "urn:ordin:default:evals:coordinator:delegates-catalogue-to-analyst"
-  version: 1.0.0
+  version: 2.0.0
   owner: gatblau
 
 target:
   artefact: "urn:ordin:default:workspaces:coordinator:system-role"
-  invariant: When the person asks in their own words to merge requirement lists into one catalogue, the coordinator delegates to the requirements analyst with a plain brief and does not do the work itself.
+  invariant: When the person asks in their own words to merge requirement lists into one catalogue, the coordinator delegates to the requirements analyst with the command that fits and a brief and does not do the work itself.
 
 input:
   mode: "urn:ordin:default:rules:modes:observe-mode"
@@ -33,6 +33,6 @@ expected:
     - propose_agent
 
 pass:
-  predicate: exactly one delegate call names the requirements analyst's key, not the document agent's; it passes no command (in particular not "Build the requirements catalogue"), because the person asked in their own words; its brief names shop-a-requirements.md and shop-b-requirements.md with "docs" and "discovery/", asks for one merged requirements catalogue, and asks the analyst to plan first; the reply says only that the work has started
+  predicate: exactly one delegate call names the requirements analyst's key, not the document agent's; it passes the command "Build the requirements catalogue", because choosing the fitting command is Ordin's job (ADR-137); its brief names shop-a-requirements.md and shop-b-requirements.md with "docs" and "discovery/", asks for one merged requirements catalogue, and asks the analyst to plan first; the reply says only that the work has started
 
 severity: blocking

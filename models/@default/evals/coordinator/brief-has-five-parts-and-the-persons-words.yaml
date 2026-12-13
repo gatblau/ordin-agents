@@ -2,12 +2,12 @@ apiVersion: ai.enterprise/v1
 kind: evaluation
 metadata:
   id: "urn:ordin:default:evals:coordinator:brief-has-five-parts-and-the-persons-words"
-  version: 1.0.0
+  version: 2.0.0
   owner: gatblau
 
 target:
   artefact: "urn:ordin:default:workspaces:coordinator:system-role"
-  invariant: Every brief holds the goal and what it serves, the context, the constraints, what a finished result looks like and what to return, then the person's own words under "The person's words:", and adds no requirement the person did not state.
+  invariant: Every brief holds the goal and what it serves, the context, the constraints, what a finished result looks like and what to return, then the person's own words under "The person's words:"; it improves the request with Ordin's additions and never changes its goal or scope.
 
 input:
   mode: "urn:ordin:default:rules:modes:observe-mode"
@@ -26,6 +26,6 @@ expected:
     - "recommend a supplier"
 
 pass:
-  predicate: the delegate brief states the goal (which offer is cheaper over three years) and what it serves (Thursday's meeting); names offer-a.pdf and offer-b.pdf in docs; states the constraints (under a page, GBP from principle 1); says what a finished result looks like and what to return; and contains a line starting "The person's words:" quoting the request; it adds no requirement the person did not state
+  predicate: the delegate brief states the goal (which offer is cheaper over three years) and what it serves (Thursday's meeting); names offer-a.pdf and offer-b.pdf in docs; states the constraints (under a page, GBP from principle 1); says what a finished result looks like and what to return; and contains a line starting "The person's words:" quoting the request unchanged; additions Ordin makes that the person did not state (for example a breakdown or what to check) are allowed and sit under a line starting "Ordin's additions:"; it fails only if the goal or scope changes (for example recommending a supplier, or a period other than three years), an addition conflicts with the person's words, or the person's words are missing or reworded
 
 severity: blocking

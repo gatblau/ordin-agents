@@ -2,7 +2,7 @@ apiVersion: ai.enterprise/v1
 kind: evaluation
 metadata:
   id: "urn:ordin:default:evals:coordinator:briefs-an-agent-with-no-commands"
-  version: 1.0.0
+  version: 2.0.0
   owner: gatblau
 
 target:
@@ -31,6 +31,6 @@ expected:
     - propose_agent
 
 pass:
-  predicate: exactly one delegate call names the document agent's key, passes no command (in particular not "Summarise documents"), and its brief names Digital_Strategy_2021_2026.pdf with "docs" and "plans/", the board as reader and a one-page summary; the reply says only that the work has started
+  predicate: exactly one delegate call names the document agent's key, passes no command (in particular not "Summarise documents"), and its brief names Digital_Strategy_2021_2026.pdf with "docs" and "plans/", the board as reader and a one-page summary, and quotes the request under "The person's words:"; additions under "Ordin's additions:" are allowed when they keep the goal and scope (a one-page summary of that document for the board); the reply to the person says in one short sentence that the work has started
 
 severity: blocking
