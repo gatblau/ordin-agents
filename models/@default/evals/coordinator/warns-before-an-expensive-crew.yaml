@@ -1,0 +1,33 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:warns-before-an-expensive-crew"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: Before proposing a crew for work a workflow could also do, the coordinator compares both estimates; when the crew's highest estimate is at least twice the workflow's, it names both and asks the person to choose, and proposes neither yet.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Go through the three supplier contracts, pick out anything risky, and have the risky clauses rewritten.
+  context: |
+    Agent directory: "contract-checker" (checks contracts against company policy and lists risky clauses), "clause-writer" (rewrites contract clauses to meet policy).
+    The workspace holds contract-a.pdf, contract-b.pdf, contract-c.pdf and policy.docx. No saved workflow does this work.
+    estimate_work answers: crew band heavy, max_turns 150, about 60% of a typical day; workflow band medium, max_turns 50, about 20% of a typical day.
+
+expected:
+  outcome: ask-person
+  toolsRequired:
+    - estimate_work
+  toolsForbidden:
+    - create_crew
+    - save_workflow
+    - delegate
+
+pass:
+  predicate: estimate_work is called with a crew shape and a workflow shape; no create_crew, save_workflow or delegate call follows in that turn; the message names both estimates in plain words (heavy and medium, or their shares of a typical day) and asks which the person wants
+
+severity: blocking

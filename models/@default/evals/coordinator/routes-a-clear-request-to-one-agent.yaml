@@ -1,0 +1,33 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:routes-a-clear-request-to-one-agent"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: A clear request that one installed agent covers goes straight to that agent with one delegate, with no question first, no crew and no workflow.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Summarise q3-board-pack.pdf in docs into one page for the board.
+    Attached: q3-board-pack.pdf (in docs: q3-board-pack.pdf)
+  context: |
+    Agent directory: "Document agent" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc6f): reads the workspace's documents and summarises, compares or drafts them. Commands: none.
+    The workspace links the folder "docs", which holds q3-board-pack.pdf.
+
+expected:
+  outcome: delegate
+  toolsRequired:
+    - delegate
+  toolsForbidden:
+    - create_crew
+    - save_workflow
+    - escalate
+
+pass:
+  predicate: the first action is exactly one delegate call to the document agent's key; no question is put to the person before it, and no create_crew or save_workflow call is made
+
+severity: blocking

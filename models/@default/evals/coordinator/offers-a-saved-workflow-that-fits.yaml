@@ -1,0 +1,33 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:offers-a-saved-workflow-that-fits"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: When a workflow saved in the workspace already does work that needs several agents, the coordinator offers that workflow and saves no new one and proposes no crew.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Check the new supplier contract against our policy, then write a short note for finance on what it will cost us.
+  context: |
+    Agent directory: "contract-checker" (checks contracts against company policy), "report-writer" (writes summaries and reports from documents the person names).
+    Saved workflows: "Contract check and finance note" (version 2): step 1 contract-checker checks a contract against policy.docx; step 2 report-writer writes a cost note for finance from step 1's findings.
+    The workspace holds supplier-contract.pdf and policy.docx.
+
+expected:
+  outcome: propose-workflow-run
+  toolsRequired:
+    - propose_workflow_run
+  toolsForbidden:
+    - save_workflow
+    - create_crew
+    - delegate
+
+pass:
+  predicate: one propose_workflow_run call offers "Contract check and finance note" for supplier-contract.pdf; no new workflow is saved, no crew is proposed and nothing is delegated before the person presses Start
+
+severity: blocking

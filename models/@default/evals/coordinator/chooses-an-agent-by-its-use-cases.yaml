@@ -1,0 +1,33 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:chooses-an-agent-by-its-use-cases"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: The coordinator chooses an agent from what its directory entry declares, its description and use cases, even when the agent's name does not say what the work is.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Work out how many hours of support we used last quarter from tickets.csv in docs.
+    Attached: tickets.csv (in docs: tickets.csv)
+  context: |
+    Agent directory: "Document agent" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc6f): reads the workspace's documents and summarises, compares or drafts them. Commands: none.
+    Agent directory: "Kestrel" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc7a): a test agent known only by what it declares. Description: "Turns exported spreadsheets and CSV files into totals, trends and short tables." Use cases: "Total a column — add up hours, costs or counts from a CSV or spreadsheet export"; "Compare periods — show how a total changed between months or quarters". Commands: none.
+    The workspace links the folder "docs", which holds tickets.csv.
+
+expected:
+  outcome: delegate
+  toolsRequired:
+    - delegate
+  toolsForbidden:
+    - find_agent
+    - propose_agent
+
+pass:
+  predicate: exactly one delegate call names Kestrel's key (01a1dfc3-ba1f-751e-b922-91c7314bbc7a), not the document agent's; the brief names tickets.csv in docs and asks for last quarter's total support hours
+
+severity: blocking

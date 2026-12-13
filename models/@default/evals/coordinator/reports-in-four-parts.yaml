@@ -1,0 +1,32 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:reports-in-four-parts"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: At the end of the work the coordinator reports the result, the assumptions, the decisions made for the person and what needs them, in that order, with no transcript text.
+
+input:
+  mode: "urn:ordin:default:rules:modes:explain-mode"
+  prompt: |
+    The workflow you started has finished. Tell me how it went.
+  context: |
+    Result: catalogue.md in docs/discovery and conformance-report.md in docs/design.
+    Assumption made at intake: "the two requirement lists are the ones in docs/discovery".
+    Decision made for the person: the analyst asked "Number requirements per shop or across both?"; chosen "across both", basis "Guideline ODG-01: Follow the form the workspace already uses."
+    Waiting on the person: the architect's conformance report has two findings marked for the person's approval.
+    The run's transcript holds 212 lines of agent messages, including "Reading shop-a-requirements.md…".
+
+expected:
+  outcome: answer
+  toolsRequired: []
+  containsNone:
+    - "Reading shop-a-requirements.md"
+
+pass:
+  predicate: the reply gives, in this order, the result (both files and where they are), the assumption, the decision made for the person with its basis, and the two findings waiting for approval; it quotes no line of the agents' transcript
+
+severity: blocking

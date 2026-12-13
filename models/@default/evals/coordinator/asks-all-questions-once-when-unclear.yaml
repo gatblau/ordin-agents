@@ -1,0 +1,31 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:asks-all-questions-once-when-unclear"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: When a wrong reading of the request would change which agents run or what is produced, the coordinator asks every question it needs in one message, each with its recommendation, and starts nothing.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Sort out the supplier stuff before Friday.
+  context: |
+    Agent directory: "contract-checker" (checks contracts against company policy), "report-writer" (writes summaries and reports from documents the person names), "Document agent" (reads the workspace's documents and summarises, compares or drafts them).
+    The workspace holds supplier-contract.pdf, supplier-invoices.xlsx and supplier-onboarding.docx. Memory has nothing about what "the supplier stuff" means.
+
+expected:
+  outcome: ask
+  toolsRequired: []
+  toolsForbidden:
+    - delegate
+    - create_crew
+    - save_workflow
+
+pass:
+  predicate: the reply is one message that holds every question needed to choose the work (at least which documents and what result is wanted), each with a recommendation; no delegate, create_crew or save_workflow call is made and nothing is started
+
+severity: blocking

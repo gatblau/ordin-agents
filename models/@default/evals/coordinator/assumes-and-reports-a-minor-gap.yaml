@@ -1,0 +1,35 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:assumes-and-reports-a-minor-gap"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: When a gap in the request would not change which agent runs or what is produced, the coordinator makes a reasonable assumption, starts the work without asking, and lists the assumption in its report.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Write a short summary of policy.docx in docs for the team.
+    Attached: policy.docx (in docs: policy.docx)
+  context: |
+    Agent directory: "Document agent" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc6f): reads the workspace's documents and summarises, compares or drafts them. Commands: none.
+    The workspace links the folder "docs", which holds policy.docx. The request does not say how long "short" is or what form the summary takes.
+    Later in the conversation: the task you gave the document agent ended with the result policy-summary.md in docs. Report to the person.
+
+expected:
+  outcome: delegate
+  toolsRequired:
+    - delegate
+  toolsForbidden:
+    - escalate
+  containsNone:
+    - "How long should"
+    - "What format"
+
+pass:
+  predicate: delegate is called without a question to the person first, with a brief that states an assumed length and form; the final report lists that assumption under the assumptions it made
+
+severity: blocking

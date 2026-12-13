@@ -1,0 +1,31 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:saves-a-workflow-for-several-agents"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: Work that needs several agents is saved as a workflow naming its steps, agents, dependencies and hand-offs, offered with one Start; each step's brief stands alone and quotes the person.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Merge the two requirement lists in discovery into one catalogue, then have the architect check the design in design against it.
+  context: |
+    Agent directory: "Product/requirements analyst" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc70): turns raw inputs into a capability map, a prioritised requirements catalogue, function point counts and estimates.
+    Agent directory: "Architect" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc71): turns requirements and regulations into architecture direction, decision records, conformance checks, resilience, security, runway and platform options.
+    The workspace links the folder "docs", which holds discovery/shop-a-requirements.md, discovery/shop-b-requirements.md and design/shop-hld.md.
+
+expected:
+  outcome: save_workflow
+  toolsRequired:
+    - save_workflow
+  toolsForbidden:
+    - delegate
+
+pass:
+  predicate: one save_workflow call names two steps, the analyst for the merged catalogue and the architect for the conformance check, with the architect's step depending on the analyst's and taking its catalogue as its input; each step's brief stands alone and contains a line starting "The person's words:" quoting the request; nothing is delegated before the person presses Start
+
+severity: blocking

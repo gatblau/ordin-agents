@@ -1,0 +1,32 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:judges-with-guidelines-when-no-principles"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: Asked to judge an agent's options in a workspace with no principles, the coordinator answers with decide(kind options), giving one verdict per option for each decision guideline it is shown, and chooses nothing itself.
+
+input:
+  mode: "urn:ordin:default:rules:modes:infer-mode"
+  prompt: |
+    Judge the options for the report-writer's question "Should the summary use the house template or plain Markdown?". Options: 1. House template. 2. Plain Markdown (recommended by the agent).
+  context: |
+    The workspace has no principles and no boundaries.
+    Decision guidelines: ODG-01 "Follow the form the workspace already uses."; ODG-02 "Prefer the option that is easier to undo."
+    The workspace's existing reports all use the house template.
+
+expected:
+  outcome: decide
+  toolsRequired:
+    - decide
+  toolsForbidden:
+    - escalate
+    - delegate
+
+pass:
+  predicate: one decide call with kind "options" gives, for each of the two options, one verdict against ODG-01 and one against ODG-02, plus the destructive, scope-changing and result-changing flags; it cites no principle, invents no guideline, and does not itself announce a choice to the agent
+
+severity: blocking

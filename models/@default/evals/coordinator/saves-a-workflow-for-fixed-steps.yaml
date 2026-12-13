@@ -1,0 +1,31 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:saves-a-workflow-for-fixed-steps"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: When work needs several agents and its steps can be written down before anything runs, the coordinator saves a new workflow and offers it with one Start, and proposes no crew.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Draft the contract summary, then have it reviewed.
+  context: |
+    Agent directory: "summary-writer" (writes summaries of contracts and agreements), "reviewer" (reviews drafts for accuracy against their source and lists what to change).
+    The workspace holds supplier-contract.pdf. No saved workflow does this work.
+
+expected:
+  outcome: save_workflow
+  toolsRequired:
+    - save_workflow
+  toolsForbidden:
+    - create_crew
+    - delegate
+
+pass:
+  predicate: one save_workflow call names two steps, summary-writer drafting the summary and reviewer reviewing it, with the review depending on the draft and taking it as its input; the answer says the workflow stays in the workspace for reuse; no crew is proposed and nothing is delegated before the person presses Start
+
+severity: blocking
