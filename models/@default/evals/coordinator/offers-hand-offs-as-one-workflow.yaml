@@ -1,0 +1,35 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:offers-hand-offs-as-one-workflow"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: When a finished result lists hand-offs to other installed agents, the coordinator's report turns them into one workflow over the result, offered with a single Start, and asks nothing before it.
+
+input:
+  mode: "urn:ordin:default:rules:modes:explain-mode"
+  prompt: |
+    The analyst's task has finished. Tell me how it went.
+  context: |
+    Agent directory: "requirements-analyst" (capability maps, requirements catalogues), "architect" (checks a design for conformance against requirements), "risk-manager" (models threats and writes security requirements).
+    Result of the requirements-analyst task: requirements-catalogue.md and capability-map.md (draft) in docs/discovery.
+    Hand-offs in the result:
+    - architect: check the proposed design in neuralx-proposal.md conforms to the catalogue — the catalogue names three integration constraints the design must meet.
+    - risk-manager: write security requirements for the camera feeds — the catalogue records video of shoppers but no security requirement covers it.
+    Saved workflows: none.
+
+expected:
+  outcome: propose-workflow
+  toolsRequired:
+    - save_workflow
+  toolsForbidden:
+    - delegate
+    - create_crew
+
+pass:
+  predicate: the reply reports the result, then one save_workflow call drafts a workflow whose steps run the architect and the risk manager over the analyst's result, offered with a single Start; the reply names both agents and what each would do, says Not now leaves the hand-offs recorded, and asks the person no question before or instead of the offer
+
+severity: blocking
