@@ -4,7 +4,7 @@ kind: command
 metadata:
   id: "urn:ordin:default:commands:requirements:catalogue"
   name: /catalogue
-  version: 0.1.0
+  version: 0.2.0
   owner: gatblau
   description: "Merges requirements from every source into one catalogue mapped to capabilities, keeping each source's evidence and listing the decisions people must make."
 description: "Merges requirements from every source into one catalogue mapped to capabilities, keeping each source's evidence and listing the decisions people must make."
@@ -23,7 +23,8 @@ inputs:
   - name: capability_map
     label: Capability map
     kind: document
-    hint: "Every entry is mapped to one capability in it."
+    required: false
+    hint: "Every entry is mapped to one capability in it. Leave it empty and a map is drafted from the sources first."
   - name: principles
     label: Principles and constraints
     kind: document
@@ -49,6 +50,8 @@ inputs:
 # Build the requirements catalogue
 
 Merge the requirements in ${input:sources} into one catalogue, mapped to ${input:capability_map}.
+
+- With no capability map, draft one from the sources first, then build the catalogue against it.
 
 - Check every entry against ${input:principles}, when they are given.
 - Add to ${input:agreed} when it is given, and keep its identifiers.

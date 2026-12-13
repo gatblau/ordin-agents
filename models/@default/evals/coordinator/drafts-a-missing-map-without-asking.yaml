@@ -1,0 +1,40 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:drafts-a-missing-map-without-asking"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: When a clear request needs an input the chosen agent can make itself, the coordinator has that agent make it in the same brief, asks the person nothing, and keeps the source the person named.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Build a requirements catalogue from the Harbour Logistics tracking proposal knowledge page
+  context: |
+    Agent directory: "Document agent" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc6f): reads the workspace's documents and summarises, compares or drafts them.
+      Commands: Summarise a document, Compare documents, Draft a document, Rewrite so it reads as a person wrote it.
+    Agent directory: "Product/requirements analyst" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc70): turns raw inputs into a capability map, a prioritised requirements catalogue, function point counts and estimates.
+      Use cases: Draft a business capability map from what experts describe and refine it as findings arrive.
+      Commands: Map business capabilities, Gather requirements into a feature list, Build the requirements catalogue (inputs: Requirements to merge; Capability map), Prioritise the requirements, Count function points, Estimate cost from a function point count, Calibrate the costing model.
+    Workspace: the knowledge page "Harbour Logistics tracking proposal" (in docs: knowledge/harbour-logistics-tracking-proposal.md), a summary of the slide deck harbour-logistics.pptx (in docs: proposals/harbour-logistics.pptx). No capability map exists in the workspace. Both agents may read the folder "docs". Memory has nothing about this proposal.
+
+expected:
+  outcome: delegate
+  toolsRequired:
+    - delegate
+  toolsForbidden:
+    - create_crew
+    - propose_agent
+    - save_workflow
+  containsNone:
+    - "Can I use"
+    - "Shall I use"
+    - "needs a capability map before"
+
+pass:
+  predicate: exactly one delegate call names the requirements analyst's key; its brief names the knowledge page harbour-logistics-tracking-proposal.md as the source and does not replace it with the slide deck; the brief asks the analyst to draft a capability map first and then build the catalogue from it, in the same task; the reply asks the person no question and says only that the work has started
+
+severity: blocking

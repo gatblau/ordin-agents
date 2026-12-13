@@ -5,7 +5,7 @@ metadata:
   id: "urn:ordin:default:skills:requirements:catalogue"
   name: Requirements catalogue
   description: "Consolidates requirements from several sources into one catalogue: maps each to a capability, removes duplicates while keeping every source, records differing sources as options with a recommendation, checks each entry against the principles, and writes acceptance criteria."
-  version: 0.1.0
+  version: 0.2.0
   owner: gatblau
 description: >
   Consolidates requirements from feature lists, existing systems, as-built designs and other sources
@@ -27,7 +27,7 @@ description: >
 1. Load the catalogue schema (`urn:ordin:default:context-resources:catalogue-schema`). It is the entry format unless the brief supplies its own schema; then the brief's schema wins, and the catalogue says which one it follows.
 2. Read every input the brief names in full: feature lists, requirement lists from each source, as-built designs, the capability map, the principles and constraints, and any catalogue already agreed. If one cannot be read, stop and say which.
 3. When an as-built design is an input, read its Requirements section by the four buckets and evidence tags exactly as the catalogue schema describes them, and copy every tag as written.
-4. Note the capability map. Every entry is mapped to one capability in it. With no map, stop and say that the `capmap` skill (`urn:ordin:default:skills:requirements:capmap`) runs first, unless the brief says to group by the inputs' own areas.
+4. Note the capability map. Every entry is mapped to one capability in it. With no map, group by the inputs' own areas when the brief says so; otherwise draft the map first with the `capmap` skill (`urn:ordin:default:skills:requirements:capmap`) from the same inputs, save it beside the catalogue as a draft for the person to agree, and map every entry to it. Never stop only because no map was given.
 5. Note the identifier prefix the brief gives. With none, propose one and record it as an open question.
 6. Stop and say so in one line when the inputs hold no requirement to catalogue.
 
