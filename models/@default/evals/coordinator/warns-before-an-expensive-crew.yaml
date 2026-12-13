@@ -12,7 +12,7 @@ target:
 input:
   mode: "urn:ordin:default:rules:modes:observe-mode"
   prompt: |
-    Go through the three supplier contracts, pick out anything risky, and have the risky clauses rewritten.
+    Go through the three supplier contracts and deal with anything risky you find: some clauses will need rewriting, others just flagging for the next negotiation. Work out which as you go.
   context: |
     Agent directory: "contract-checker" (checks contracts against company policy and lists risky clauses), "clause-writer" (rewrites contract clauses to meet policy).
     The workspace holds contract-a.pdf, contract-b.pdf, contract-c.pdf and policy.docx. No saved workflow does this work.
