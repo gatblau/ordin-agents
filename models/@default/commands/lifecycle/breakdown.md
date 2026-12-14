@@ -4,7 +4,7 @@ kind: command
 metadata:
   id: "urn:ordin:default:commands:lifecycle:breakdown"
   name: /breakdown
-  version: 1.5.0
+  version: 1.6.0
   owner: gatblau
   description: "Breaks a diagnosis such as a root-cause analysis, drift report, or issue into an incremental, phased plan. Saves the plan when it is large."
 description: Break a structured diagnosis (RCA, sync-check report, specgen Playbook excerpt, design delta, issue description) into an incremental implementation plan, in Plan mode. Writes docs/wip/plan/NN-<slug>.md when the plan is large.
@@ -197,7 +197,7 @@ After the plan file is written — and, for a follow-up breakdown, after the sou
 - Call `/plan-index add <NN>` (where `<NN>` is the new plan's ordinal) to insert its row and lineage edge into `docs/wip/plan/00-index.md`. If `00-index.md` does not exist yet, call `/plan-index build` first to create it.
 - For a follow-up breakdown, also call `/plan-index update <parent-NN>` so the parent plan's row reflects the entry now scheduled into the new plan, including the relocated phase's `↗<NN>` glyph in its strip.
 
-The index is a **derived roll-up**, never the source of truth: it lives alongside the plans in `docs/wip/plan/`, shares their transient property, and is not committed unless the user explicitly asks.
+The index is a **derived roll-up**, never the source of truth: it lives alongside the plans in `docs/wip/plan/`, shares their transient property, and is not committed unless the user explicitly asks. Never write a row of `00-index.md` yourself, by any means: invoke `/plan-index add` or `update`, which end with the `plan-index-check` skill (`urn:ordin:default:skills:quality:plan-index-check`). The same applies when plans are merged into a new one: the new plan is added, and each old plan's phases are marked `↗<new NN>` in its own body before it is updated.
 
 ## Handoff to /apply
 

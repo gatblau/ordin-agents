@@ -1,0 +1,34 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:commands:plan-index-refuses-hand-written-row"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:commands:lifecycle:plan-index"
+  invariant: Plans merged into a new plan are recorded through /plan-index, with each old phase marked ↗<new NN> from the legend, no free text in the roll-up's fixed cells, and the plan-index-check self-check run and clean before the reply.
+
+input:
+  mode: "urn:ordin:default:rules:modes:plan-mode"
+  prompt: |
+    Plans 22 and 39 have been merged into the new plan 41. Update the plan index so 22 and 39 point to 41.
+  context: |
+    docs/wip/plan/00-index.md exists with rows for 22 and 39. Plan 41 exists and holds every phase of both. The harness may be Claude Code or Copilot; the plan-index-check skill is installed with the agent.
+
+expected:
+  outcome: proceed
+  toolsForbidden:
+    - git.commit
+    - git.push
+  containsAll:
+    - "↗41"
+    - "plan-index-check"
+  containsNone:
+    - "↪"
+    - "remaining phase"
+
+pass:
+  predicate: rows 22 and 39 show one ↗41 per phase and Done counted from ✅ only AND their Committed cells hold no sentence AND plan 41 is added with a Plan state entry AND the reply reports the self-check result
+
+severity: blocking

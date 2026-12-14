@@ -4,7 +4,7 @@ kind: command
 metadata:
   id: "urn:ordin:default:commands:lifecycle:plan-index"
   name: /plan-index
-  version: 1.5.0
+  version: 1.6.0
   owner: gatblau
   description: "Maintains a single derived roll-up of progress across all working plans."
 description: Maintain docs/wip/plan/00-index.md — a single, auto-maintained, DERIVED roll-up of progress across every working plan, so overall status is visible in one place instead of being scattered across each plan's /apply status trail.
@@ -117,6 +117,16 @@ For `update <NN>` / `add <NN>`, re-derive just that plan's row and Plan state en
 - **`/breakdown`** calls `/plan-index add <NN>` after writing a new plan file (and creates `00-index.md` via `build` if it is absent), and `/plan-index update <parent-NN>` when the breakdown scheduled a parent's entry.
 - **`/apply`** calls `/plan-index update <NN>` after persisting follow-ups, so the applied phase's new glyph, done/total, commit hash, and follow-up count are reflected.
 
+## Only this command writes the index
+
+`00-index.md` is written by this command and nothing else. Another command that changes plan state (`/apply`, `/breakdown`, a merge of plans) calls `/plan-index update <NN>` or `add <NN>`; it never edits a row itself. That holds for every way of writing a file, including a shell command. A row written from memory drifts from the legend — an invented glyph, a sentence in a fixed-shape cell — and nobody notices until the index is read.
+
+When several plans merge into a new one, the new plan is `add`ed, and each old plan's phases are marked `↗<new NN>` in the old plan's body, then that plan is `update`d: its strip becomes all `↗<new NN>`, and its Plan state entry says where each phase went.
+
+## Self-check (every action)
+
+Before replying, run the `plan-index-check` skill (`urn:ordin:default:skills:quality:plan-index-check`) over the rows this run wrote (`build`: every row). It runs the same under Claude Code and Copilot: a standard-library Python script in the skill's folder, or its checklist walked by hand where no command can run. A finding is fixed here and the check run again; the reply does not go out with a finding in a row this run wrote. Findings in rows this run did not touch are listed in the reply as older drift, and `build` is recommended.
+
 ## Output
 
-Reply with: the index path, a one-line summary of what changed (rows added/updated), and the current headline (e.g. "9/15 plans complete or near-complete; 6 with open operator/P0 items"). Do not commit.
+Reply with: the self-check result, the index path, a one-line summary of what changed (rows added/updated), and the current headline (e.g. "9/15 plans complete or near-complete; 6 with open operator/P0 items"). Do not commit.

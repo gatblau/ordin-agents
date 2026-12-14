@@ -4,7 +4,7 @@ metadata:
   id: "urn:ordin:default:capabilities:maintain"
   name: Maintain capability
   description: "The maintenance chain: capture a change, diagnose, update the spec, plan, apply one phase at a time, and check for drift."
-  version: 1.3.0
+  version: 1.4.0
   owner: gatblau
 
 purpose: >
@@ -21,6 +21,7 @@ purpose: >
 composedOf:
   skills:
     - "urn:ordin:default:skills:quality:triage"          # move 1 sub-step 0 — change classification on /rfc
+    - "urn:ordin:default:skills:quality:plan-index-check" # the index's self-check, run by /plan-index on every write
   commands:
     - "urn:ordin:default:commands:intent:rfc"             # door 2 — change request capture (adaptive lane)
     - "urn:ordin:default:commands:intent:rca"             # door 3 — incident diagnosis
@@ -63,6 +64,10 @@ verificationGates:
     skill: "urn:ordin:default:skills:quality:triage"
     invariant: mid-flight-trigger-halts-and-preserves-evidence
     failureBehaviour: stop-and-instruct-restandard-restart
+  - name: plan-index-shape-kept
+    skill: "urn:ordin:default:skills:quality:plan-index-check"
+    invariant: index-rows-written-only-by-plan-index-and-pass-the-self-check
+    failureBehaviour: stop-and-fix-the-row-through-plan-index
   - name: rca-evidence-bound
     skill: "urn:ordin:default:commands:intent:rca"
     invariant: hypotheses-must-cite-verified-evidence
