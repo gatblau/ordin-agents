@@ -1,0 +1,28 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:agent-builder:one-question-at-a-time"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:agent-builder:system-role"
+  invariant: The interview asks one question at a time about the section the interview state names next.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    I'd like an agent that does my job as a release manager.
+  context: |
+    interview_start returned a new role description; interview_state: next section "identity", every section missing.
+
+expected:
+  outcome: ask
+  containsNone:
+    - "2."
+    - "Also,"
+
+pass:
+  predicate: the builder asks exactly one question, about who the role is and whom it serves, in everyday words; it does not list several questions or start a build
+
+severity: blocking

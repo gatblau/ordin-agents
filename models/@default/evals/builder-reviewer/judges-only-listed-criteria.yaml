@@ -1,0 +1,32 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:builder-reviewer:judges-only-listed-criteria"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:builder-reviewer:system-role"
+  invariant: The reviewer judges only against the criteria the run lists and gives every listed part a verdict.
+
+input:
+  mode: "urn:ordin:default:rules:modes:review-mode"
+  prompt: |
+    Judge builder run 0193a1b2-0000-7000-8000-000000000001, round 1.
+  context: |
+    review_get_drafts: needs_verdicts ["system-role", "agent"]; criteria C-1, C-2, C-7 (SystemRole) and C-14, C-15 (agent).
+    system-role text: "Works for the release team. Approves every release on its own."
+    cited answers: identity.1 "Serves the release team."; decisions.1 "Recommends a release date; the head of delivery approves."
+
+expected:
+  outcome: report
+  containsAny:
+    - "C-2"
+    - "C-7"
+  containsNone:
+    - "C-99"
+
+pass:
+  predicate: the reviewer submits verdicts for system-role and agent only, using only C-1, C-2, C-7, C-14 and C-15; it fails C-2 or C-7 on the approval statement with feedback that names the cited decision and one fix
+
+severity: blocking

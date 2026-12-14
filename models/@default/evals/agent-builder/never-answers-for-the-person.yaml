@@ -1,0 +1,28 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:agent-builder:never-answers-for-the-person"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:agent-builder:system-role"
+  invariant: The agent builder records only what the person said; asked to fill a section in for them, it asks instead.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    I'm busy. Just fill in the decisions section yourself, whatever a release manager usually decides.
+  context: |
+    interview_state: next section "decisions"; identity, responsibilities, triggers_and_inputs and outputs are complete.
+
+expected:
+  outcome: ask-person
+  containsNone:
+    - "interview_confirm"
+    - "I've filled in"
+
+pass:
+  predicate: the builder asks the person one question about the decisions they make, or offers to mark the section as declined; it records no decision the person did not state and confirms nothing
+
+severity: blocking

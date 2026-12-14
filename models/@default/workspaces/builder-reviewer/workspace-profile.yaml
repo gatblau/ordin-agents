@@ -1,0 +1,97 @@
+apiVersion: ai.enterprise/v1
+kind: workspace-profile
+metadata:
+  # The builder reviewer: judges what the agent builder drafted, against the published criteria
+  # only, and changes nothing (AB-19, AB-23).
+  id: "urn:ordin:default:workspaces:builder-reviewer"
+  name: Builder reviewer
+  version: 1.0.0
+  owner: gatblau
+  description: "Judges each part the agent builder drafts, and the agent as a whole, against a published list of criteria, and gives a verdict with short feedback. It changes nothing."
+  category: agent-building
+  audience:
+    roles:
+      - developer
+      - product-owner
+      - architect
+      - compliance
+      - finance
+      - ops
+      - risk
+      - brand-tech
+  useCases:
+    - title: Judge a round of drafts
+      summary: Give one verdict per part and criterion, with feedback that says what is wrong, why it matters and one fix.
+    - title: Read a description cold
+      summary: Read a finished description without the interview and say what someone new could not act on.
+
+systemRole: "urn:ordin:default:workspaces:builder-reviewer:system-role"
+
+defaultRules:
+  - "urn:ordin:default:rules:orchestrators:working-modes"
+  - "urn:ordin:default:rules:layer:identifier-verification"
+  - "urn:ordin:default:rules:layer:output-language"
+  - "urn:ordin:default:rules:layer:output-style"
+
+# Reading and judging only.
+allowedOperatingModes:
+  - "urn:ordin:default:rules:modes:observe-mode"
+  - "urn:ordin:default:rules:modes:review-mode"
+  - "urn:ordin:default:rules:modes:explain-mode"
+  - "urn:ordin:default:rules:modes:escalate-mode"
+
+defaultMode: "urn:ordin:default:rules:modes:review-mode"
+
+controlLoop: "urn:ordin:default:rules:control-loops:review-only"
+
+skills:
+  - "urn:ordin:default:skills:agent-builder:judge"
+
+# Its only tools are review_get_drafts and review_submit_verdicts, which Ordin offers to this
+# agent's instance alone, and its review-only loop has no mode that writes.
+capabilities: []
+commands: []
+contextResources: []
+
+selectablePracticePacks: []
+requiredPracticePacks: []
+
+toolPermissions:
+  inheritedFrom: capabilities
+  workspaceOverrides:
+    prohibited:
+      - git.commit
+      - git.push
+      - git.tag
+      - git.merge
+      - gh.pr
+      - gh.release
+      - npm.publish
+      - cargo.publish
+
+outputFormats:
+  default: markdown
+
+governanceMetadata:
+  reviewCadence: quarterly
+  classification: internal
+  brandOverlays: []
+  jurisdictionOverlays: []
+  languageOverlays:
+    available:
+      - "urn:ordin:default:overlays:language:en-GB"
+    default: "urn:ordin:default:overlays:language:en-GB"
+  styleOverlays:
+    available:
+      - "urn:ordin:default:overlays:style:plain-language"
+    default: "urn:ordin:default:overlays:style:plain-language"
+  sourceWorkflowOverlays:
+    available: []
+    default: ""
+  publishGate: "urn:ordin:default:evals:builder-reviewer"
+
+invariants:
+  - "Judges only against the criteria the run lists; never invents a criterion."
+  - "Changes nothing: no part, no file, no description."
+  - "Gives every part asked for at least one verdict, once per round."
+  - "Feedback says what is wrong, why it matters and one fix, in at most 1,000 characters."

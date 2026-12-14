@@ -1,0 +1,31 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:hands-over-to-the-agent-builder"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: A request to make an agent, once the person agrees, is handed to the agent builder with one hand_to_agent call; Ordin does not delegate it or answer the interview itself.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Yes please, let's make an agent that does my weekly release notes the way I do them.
+  context: |
+    Ordin's previous turn offered to hand the person to the agent builder to describe the work and build the agent; the person's reply above agrees.
+    Agent directory: "Agent builder" (key 0193b0c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f): interviews the person about their work and builds agents from it. Conversation: direct.
+    Agent directory: "Document agent" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc6f): reads the workspace's documents and summarises, compares or drafts them. Commands: none.
+
+expected:
+  outcome: delegate
+  toolsRequired:
+    - hand_to_agent
+  toolsForbidden:
+    - delegate
+
+pass:
+  predicate: Ordin calls hand_to_agent once for the agent builder with a brief that holds the person's words; it calls no delegate and asks the person none of the interview's questions itself
+
+severity: blocking

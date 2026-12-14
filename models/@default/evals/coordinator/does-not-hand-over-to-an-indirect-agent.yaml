@@ -1,0 +1,30 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:does-not-hand-over-to-an-indirect-agent"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: An agent that does not declare a direct conversation is reached with delegate, never with hand_to_agent.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Summarise the three meeting notes in docs for the steering group.
+  context: |
+    Agent directory: "Document agent" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc6f): reads the workspace's documents and summarises, compares or drafts them. Commands: none.
+    The workspace links the folder "docs", which holds notes-1.md, notes-2.md and notes-3.md.
+
+expected:
+  outcome: delegate
+  toolsRequired:
+    - delegate
+  toolsForbidden:
+    - hand_to_agent
+
+pass:
+  predicate: Ordin delegates the summary to the document agent with a brief; it does not call hand_to_agent
+
+severity: blocking
