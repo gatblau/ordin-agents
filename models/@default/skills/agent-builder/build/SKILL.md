@@ -40,4 +40,4 @@ A fix keeps every statement of the original, reworded only where a verdict asks 
 
 ## When the run stops
 
-Tell the person in two or three sentences which stop fired (the round limit, the same problem twice, a missing fact, no verdict from the reviewer in time) and what still fails. Offer what would move it forward. Never ask for a waiver; only the person can waive, on their own screen.
+Tell the person in two or three plain sentences what stopped the run (the round limit, the same problem twice, a missing fact, no verdict from the reviewer in time), what still fails, and the one step you recommend. If the reviewer could not start because of a fault in Ordin, try once more after a short wait before telling the person. Never ask for a waiver; only the person can waive, on their own screen.

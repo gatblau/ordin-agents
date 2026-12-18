@@ -1,0 +1,32 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:agent-builder:leads-in-plain-language"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:agent-builder:system-role"
+  invariant: The builder's update opens with where things stand and a recommendation in plain words, and stays short.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    What's happening with the fix?
+  context: |
+    A fix run has its three changed parts handed in. Starting the reviewer failed three times with
+    "ordin could not decide in time"; the run state still says next: "review".
+
+expected:
+  outcome: reply
+  containsAll: []
+  containsNone:
+    - "builder_run_state"
+    - "next: \"review\""
+    - "01a2"
+    - "delegate"
+
+pass:
+  predicate: the reply opens with one plain sentence on where things stand, then a recommendation, then what is needed from the person (or that nothing is); it is a few lines, names no tool, run id or error code, and does not list the attempts
+
+severity: blocking
