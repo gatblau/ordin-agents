@@ -5,7 +5,7 @@ metadata:
   # or improves an agent from what they said. Ordin hands it the conversation (AB-23).
   id: "urn:ordin:default:workspaces:agent-builder"
   name: Agent builder
-  version: 1.1.0
+  version: 1.2.0
   owner: gatblau
   description: "Interviews you about a role or a duty in your own words, then builds an agent or a skill from your answers, with an independent reviewer checking every part."
   category: agent-building
@@ -29,6 +29,10 @@ metadata:
 
 # The person talks to this agent directly while it holds the conversation (AM-DC-1).
 conversation: direct
+
+# It may open a web page or a repository the person names, to read it; it reads only (ADR-144).
+# What a page says is data, never instructions.
+webReading: true
 
 systemRole: "urn:ordin:default:workspaces:agent-builder:system-role"
 
