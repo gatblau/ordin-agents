@@ -15,6 +15,7 @@ are there without being installed.
 | Software engineer (CSPA-431): design, spec, plan and apply, with drift checks between design, spec and code | `urn:ordin:default:workspaces:cspa-431` | 1.0.0 |
 | The agent builder: interviews the person about their work and builds, reviews, fixes, imports or improves agents from it | `urn:ordin:default:workspaces:agent-builder` | 1.0.0; used with Ordin's `authoring` switch |
 | The builder reviewer: judges the agent builder's drafts against the published criteria and changes nothing | `urn:ordin:default:workspaces:builder-reviewer` | 1.0.0; used with Ordin's `authoring` switch |
+| Deep Research: searches the web, reads the pages, and writes a report or knowledge article with linked sources | `urn:ordin:deep-research:workspaces:deep-research` | 1.0.0 |
 | The agent maker | `urn:ordin:default:workspaces:advisor` | Not included; comes with Ordin's `authoring` switch |
 
 ```
