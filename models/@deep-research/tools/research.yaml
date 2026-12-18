@@ -1,0 +1,22 @@
+apiVersion: ai.enterprise/v1
+kind: tool-binding
+metadata:
+  id: urn:ordin:deep-research:tools:research
+  name: Tools
+  version: 1.0.1
+  owner: deep-research
+  description: What the agent uses to browse and record.
+  status: approved
+bindings:
+  - description: "WebSearch: search the web for pages on the question. Use openly and politely: follow robots.txt and site terms, and slow requests. Never disguise the agent or get round bot detection, CAPTCHAs, paywalls or blocks."
+    name: WebSearch
+    type: builtin
+  - description: "WebFetch: read the pages that WebSearch or the person's links point to. Same polite rules as WebSearch. Record a blocked page and tell the person in the chat. Keep the full web address of every page read, for the source list."
+    name: WebFetch
+    type: builtin
+  - description: "Write: save a report as a markdown document in the workspace."
+    name: Write
+    type: builtin
+  - description: "knowledge_write_page: save an article as a knowledge page in the Ordin workspace, citing each source with its full web address."
+    name: knowledge_write_page
+    type: builtin

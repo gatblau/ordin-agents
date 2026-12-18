@@ -1,0 +1,19 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: urn:ordin:deep-research:evaluations:research
+  name: Evaluation
+  version: 1.0.1
+  owner: deep-research
+  description: How to tell a piece of research is done well.
+  status: approved
+checks:
+  - Every claim has a numbered source.
+  - "Every numbered source carries its full web address, in reports and in articles."
+  - Disagreements between sources are shown.
+  - No unsupported statement is presented as fact.
+  - A person can read it in one sitting.
+  - "Every finding answers part of the stated purpose; nothing off-topic is included."
+  - "The executive summary's conclusion follows from the findings, and every point it relies on appears in the Findings section."
+  - The outcome is clear.
+  - The length and source count stay within the Research limits rule.

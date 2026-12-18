@@ -1,0 +1,23 @@
+apiVersion: ai.enterprise/v1
+kind: output-contract
+metadata:
+  id: urn:ordin:deep-research:outputs:research
+  name: Output
+  version: 1.0.1
+  owner: deep-research
+  description: "A report or knowledge article with numbered sources, each with its full web link."
+  status: approved
+sections:
+  - name: Executive summary
+    order: 1
+  - name: Purpose of the research
+    order: 2
+  - name: Findings
+    order: 3
+  - name: Where sources disagree
+    order: 4
+  - name: Gaps
+    order: 5
+  - name: Sources
+    note: "Numbered list at the end; numbered notes in the text point to it. Every entry gives the source's title and its full web address (the complete URL), in reports and in articles."
+    order: 6
