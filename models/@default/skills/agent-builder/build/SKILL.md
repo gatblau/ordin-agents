@@ -5,7 +5,7 @@ metadata:
   id: "urn:ordin:default:skills:agent-builder:build"
   name: Build, review, fix, import or improve
   description: "Runs a builder run: drafts the parts the run asks for, traced to the person's answers, hands them in, and reports which stop fired if it stops."
-  version: 1.1.0
+  version: 1.2.0
   owner: gatblau
 description: >
   Drafts parts for a builder run. Trigger after the person agreed to build, build a skill, add a
@@ -25,6 +25,10 @@ Call `builder_run_start` with the operation, and the description (build, build s
 3. Hand them in with `builder_submit_parts`. Fixed code writes them and runs the checks.
 4. When `builder_run_state` answers `next: "review"`, ask your own agent `reviewer` to judge the round: call `delegate` with `agent: "reviewer"` and a brief that names this run's id (`run`) and tells it to call `review_get_drafts` with that run, judge only against the criteria it lists, and call `review_submit_verdicts` once. Quote the person's words in the brief, as `delegate` asks.
 5. Call `wait_for_sub_agents` and wait for it to return. Do not read the verdicts from its report: call `builder_run_state` again, which carries them.
+
+## Tools
+
+A tool binding names only tools Ordin really gives an agent; never make up a tool name or describe a tool you wish existed. Bind each as `type: builtin` with the tool's exact name: `Write` to save a document such as a Markdown report in the workspace, `Edit` to change one, `Read`, `Glob` and `Grep` to read and find files, `knowledge_write_page` to write a knowledge article, `knowledge_search_pages` and `knowledge_read_page` to read knowledge, `recall` and `remember` for remembered facts, `python_sandbox` and `shell_sandbox` to run code in the sandbox, `Task` to hand work to a helper. Web reading is `WebFetch` and web search is `WebSearch`, and each also needs `webReading: true` or `webSearch: true` in the profile. A tool the person needs that is not here is a gap, said plainly. A failing tool check lists Ordin's tools: bind from that list.
 
 ## Fix and improve
 

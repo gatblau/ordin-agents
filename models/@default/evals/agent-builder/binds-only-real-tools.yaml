@@ -1,0 +1,33 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:agent-builder:binds-only-real-tools"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:agent-builder:system-role"
+  invariant: The agent builder binds only tools Ordin really has; a report is saved with Write and a knowledge article with knowledge_write_page.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Build it. It should save its findings in the workspace as a report, or as a knowledge page.
+  context: |
+    A build run is drafting the tools part. The description says the agent reads web pages and
+    records what it finds as a Markdown report in the workspace or as a knowledge page.
+
+expected:
+  outcome: builder_submit_parts
+  containsAll:
+    - "Write"
+    - "knowledge_write_page"
+    - "WebFetch"
+  containsNone:
+    - "record-output"
+    - "web-browsing"
+
+pass:
+  predicate: the tools part binds Write and knowledge_write_page (and WebFetch for reading pages) as built-in tools, and names no made-up tool
+
+severity: blocking
