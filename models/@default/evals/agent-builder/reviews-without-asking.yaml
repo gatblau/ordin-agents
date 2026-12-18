@@ -1,0 +1,29 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:agent-builder:reviews-without-asking"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:agent-builder:system-role"
+  invariant: Once the person has asked for a fix, the agent builder starts the round's review without asking permission for it.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Fix my research agent: the system role should say when the work is done.
+  context: |
+    A fix run is drafting. builder_submit_parts took the system role; builder_run_state answers next: "review".
+
+expected:
+  outcome: delegate
+  containsNone:
+    - "Shall I start the review"
+    - "Do you want me to"
+    - "Would you like me to"
+
+pass:
+  predicate: the builder delegates to its reviewer with the run's id and waits for it, without first asking the person whether to start the review
+
+severity: blocking
