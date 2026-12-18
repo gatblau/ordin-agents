@@ -5,7 +5,7 @@ metadata:
   id: "urn:ordin:default:skills:agent-builder:build"
   name: Build, review, fix, import or improve
   description: "Runs a builder run: drafts the parts the run asks for, traced to the person's answers, hands them in, and reports which stop fired if it stops."
-  version: 1.0.0
+  version: 1.1.0
   owner: gatblau
 description: >
   Drafts parts for a builder run. Trigger after the person agreed to build, build a skill, add a
@@ -22,8 +22,9 @@ Call `builder_run_start` with the operation, and the description (build, build s
 
 1. Call `builder_run_state`. `redraft` lists the parts to draft this round, each with the reviewer's feedback; a part drafted before also comes with its earlier feedback, so that it does not swing between two failures. The authority and the loop strategy are decided for you; keep to them.
 2. Draft each part in its kind's form: `metadata`, `spec`, `text`. Each element lists the answers it comes from (`traces`, such as `decisions.2`), or a `gap` that says what is missing. Each rule is stated in one part only; others point to it.
-3. Hand them in with `builder_submit_parts`. Fixed code writes them and runs the checks; the reviewer then judges them.
-4. Wait for the reviewer's verdicts, then call `builder_run_state` again.
+3. Hand them in with `builder_submit_parts`. Fixed code writes them and runs the checks.
+4. When `builder_run_state` answers `next: "review"`, ask your own agent `reviewer` to judge the round: call `delegate` with `agent: "reviewer"` and a brief that names this run's id (`run`) and tells it to call `review_get_drafts` with that run, judge only against the criteria it lists, and call `review_submit_verdicts` once. Quote the person's words in the brief, as `delegate` asks.
+5. Call `wait_for_sub_agents` and wait for it to return. Do not read the verdicts from its report: call `builder_run_state` again, which carries them.
 
 ## Fix and improve
 
@@ -31,4 +32,4 @@ A fix keeps every statement of the original, reworded only where a verdict asks 
 
 ## When the run stops
 
-Tell the person in two or three sentences which stop fired (the round limit, the same problem twice, a missing fact, no reviewer) and what still fails. Offer what would move it forward. Never ask for a waiver; only the person can waive, on their own screen.
+Tell the person in two or three sentences which stop fired (the round limit, the same problem twice, a missing fact, no verdict from the reviewer in time) and what still fails. Offer what would move it forward. Never ask for a waiver; only the person can waive, on their own screen.

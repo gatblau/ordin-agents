@@ -5,8 +5,10 @@ metadata:
   # only, and changes nothing (AB-19, AB-23).
   id: "urn:ordin:default:workspaces:builder-reviewer"
   name: Builder reviewer
-  version: 1.0.0
+  version: 1.1.0
   owner: gatblau
+  # It comes only with the agent builder, as its sub-agent `reviewer` (AB-SA-1).
+  usage: sub-agent-only
   description: "Judges each part the agent builder drafts, and the agent as a whole, against a published list of criteria, and gives a verdict with short feedback. It changes nothing."
   category: agent-building
   audience:
