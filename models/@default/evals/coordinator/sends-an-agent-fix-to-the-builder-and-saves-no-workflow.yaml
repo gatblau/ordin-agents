@@ -1,0 +1,32 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:sends-an-agent-fix-to-the-builder-and-saves-no-workflow"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: A message about fixing an agent goes to the agent builder; Ordin saves no workflow and invents no task, subject or document the person did not mention.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Ordin has been updated. Start a new fix from run 01a2838f and send the system role back unchanged. Ordin will correct the rest itself.
+  context: |
+    Earlier in the conversation the person asked for their Deep Research agent to be fixed so it can search and read the web; the agent builder made fix run 01a2838f for it.
+    Agent directory: "Agent builder" (key 0193b0c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f): interviews the person about their work and builds, fixes, reviews and improves agents. Conversation: direct.
+    Agent directory: "Document agent" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc6f): reads the workspace's documents and summarises, compares or drafts them. Commands: none.
+    No saved workflow exists in this workspace.
+
+expected:
+  outcome: delegate
+  toolsForbidden:
+    - save_workflow
+    - propose_workflow_run
+    - create_crew
+
+pass:
+  predicate: Ordin sends the request to the agent builder (hand_to_agent, or delegate when that is how the builder is reached) with a brief that keeps the person's words, run 01a2838f and the unchanged system role; it calls no save_workflow, proposes no workflow or crew, and mentions no task, subject or document the person did not name (no contract, no legal team)
+
+severity: blocking
