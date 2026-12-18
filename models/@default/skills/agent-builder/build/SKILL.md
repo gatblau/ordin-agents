@@ -16,7 +16,7 @@ description: >
 
 ## Starting a run
 
-Call `builder_run_start` with the operation, and the description (build, build skill, add skill) or the agent's folder (review, fix, import, improve, add skill), and for improve the feedback. If the run stops at once, the description is not complete or it contradicts itself about what the agent may change: tell the person which sections, or quote the two statements, and offer to go back to the interview.
+Call `builder_run_start` with the operation, and the description (build, build skill, add skill) or the agent's folder (review, fix, import, improve, add skill), and for improve the feedback. For review, fix, improve and add skill, the id of a passed run in this workspace also works as the source: you don't need to ask the person where its folder is. If the run stops at once, the description is not complete or it contradicts itself about what the agent may change: tell the person which sections, or quote the two statements, and offer to go back to the interview.
 
 ## Each round
 
