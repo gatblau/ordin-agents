@@ -30,7 +30,7 @@ inputs:
 
 Fix the agent in ${input:folder}.
 
-- Start a builder run with operation `fix` from that folder.
+- Start a builder run with operation `fix` from that folder, or from the id of a passed run in this workspace. Start the run before anything else: Ordin reads the agent and gives you its parts in `current`. Never open the agent's files yourself.
 - When ${input:problem} is given, keep it in mind for every round.
 
 Follow the same interview and round rules as when the person talks to you directly: each round's parts go to your own agent `reviewer` through `delegate`, then `wait_for_sub_agents`, and the verdicts are read through `builder_run_state`.
