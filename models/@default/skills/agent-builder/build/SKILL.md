@@ -30,6 +30,10 @@ Call `builder_run_start` with the operation, and the description (build, build s
 
 A tool binding names only tools Ordin really gives an agent; never make up a tool name or describe a tool you wish existed. Bind each as `type: builtin` with the tool's exact name: `Write` to save a document such as a Markdown report in the workspace, `Edit` to change one, `Read`, `Glob` and `Grep` to read and find files, `knowledge_write_page` to write a knowledge article, `knowledge_search_pages` and `knowledge_read_page` to read knowledge, `recall` and `remember` for remembered facts, `python_sandbox` and `shell_sandbox` to run code in the sandbox, `Task` to hand work to a helper. Web reading is `WebFetch` and web search is `WebSearch`, and each also needs `webReading: true` or `webSearch: true` in the profile. A tool the person needs that is not here is a gap, said plainly. A failing tool check lists Ordin's tools: bind from that list.
 
+## Sources
+
+When the agent cites what it found (a research report, a knowledge article, a summary of pages), its output contract, rules and skill say that every source in the source list carries its full web address as a Markdown link, with its title, author or publisher and date. The link is one the agent actually fetched or saw in a search result, never a made-up one; a source with no address says "no link".
+
 ## Fix and improve
 
 A fix keeps every statement of the original, reworded only where a verdict asks for it; anything you drop is listed as removed and the reviewer must give a reason. Add no new facts. An improvement is a proposal: each change names its feedback item and its part, and a feedback item you cannot act on goes in `declined` with its reason. Only the changes the person accepts are applied.

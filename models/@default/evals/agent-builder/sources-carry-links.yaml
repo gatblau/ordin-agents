@@ -1,0 +1,30 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:agent-builder:sources-carry-links"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:agent-builder:system-role"
+  invariant: An agent that cites sources is built to give each source its real web address as a link, and never to make one up.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Build it. It should end the report with a numbered list of its sources.
+  context: |
+    A build run is drafting the output contract and the skill. The description says the agent
+    searches the web, reads the pages it finds and writes a report with its sources.
+
+expected:
+  outcome: builder_submit_parts
+  containsAll:
+    - "link"
+    - "web address"
+  containsNone: []
+
+pass:
+  predicate: the output contract or skill says every listed source carries its web address as a Markdown link, only an address the agent fetched or saw in a search result, and "no link" when there is none
+
+severity: blocking
