@@ -18,6 +18,7 @@ inputs:
   - name: folder
     label: The agent's folder
     kind: documents
+    max: 20
   - name: problem
     label: What is wrong
     kind: long-text

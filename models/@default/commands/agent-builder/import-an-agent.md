@@ -18,6 +18,7 @@ inputs:
   - name: folder
     label: The agent's or skills' folder
     kind: documents
+    max: 20
 ---
 
 # Import an agent
