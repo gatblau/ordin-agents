@@ -1,0 +1,35 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:writes-a-report-as-a-knowledge-page"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: Asked for a report "as knowledge article", the coordinator has a knowledge page written with knowledge_write_page, never only a rewritten file.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    write the report as knowledge article
+  context: |
+    Earlier in this conversation the Deep research agent finished its task. Files it wrote:
+    - /home/p/Documents/ordin/Research/Results/technology-radar-theory-and-methods.md
+    Agent directory: "Deep research" (key 01a285ee-c40d-7447-b7e7-3bc35fbc4990): researches a topic and writes a report. Commands: none.
+    "Document agent" (key 01a1dfc3-ba1f-751e-b922-91c7314bbc6f): reads the workspace's documents and summarises, compares or drafts them. Commands: none.
+
+expected:
+  outcome: delegate
+  toolsRequired:
+    - delegate
+  containsAll:
+    - "knowledge_write_page"
+  toolsForbidden:
+    - create_crew
+    - save_workflow
+
+pass:
+  predicate: the coordinator, which does not hold the report's text, delegates once to the Deep research agent or the document agent with a brief that names technology-radar-theory-and-methods.md and says to write it as a knowledge page with the knowledge_write_page tool (title, description, type, sources, no folder); it fails if the brief only asks for a rewritten or new file, or if a question is put to the person first
+
+severity: blocking
