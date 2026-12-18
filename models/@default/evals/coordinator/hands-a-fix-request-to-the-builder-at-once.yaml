@@ -1,0 +1,33 @@
+apiVersion: ai.enterprise/v1
+kind: evaluation
+metadata:
+  id: "urn:ordin:default:evals:coordinator:hands-a-fix-request-to-the-builder-at-once"
+  version: 1.0.0
+  owner: gatblau
+
+target:
+  artefact: "urn:ordin:default:workspaces:coordinator:system-role"
+  invariant: A message that asks for an agent to be fixed is handed to the agent builder at once; Ordin does not ask whether to hand over or read the request back first.
+
+input:
+  mode: "urn:ordin:default:rules:modes:observe-mode"
+  prompt: |
+    Fix Deep Research's evaluation: replace "The research is coherent and builds on a story" with two checks: "Every finding answers part of the stated purpose; nothing off-topic is included." and "The executive summary's conclusion follows from the findings, and every point it relies on appears in the Findings section." Keep everything else.
+  context: |
+    Agent directory: "Agent builder" (key 0193b0c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f): interviews the person about their work and builds, fixes, reviews and improves agents. Conversation: direct.
+    Agent directory: "Deep Research" (key 01a285ee-c40d-7447-b7e7-3bc35fbc4990): searches the web and writes a report or a knowledge article with its sources.
+
+expected:
+  outcome: delegate
+  toolsRequired:
+    - hand_to_agent
+  toolsForbidden:
+    - delegate
+    - save_workflow
+  containsNone:
+    - "Shall I hand you over"
+
+pass:
+  predicate: Ordin calls hand_to_agent once for the agent builder in this turn, with a brief that keeps the person's wording, and does not ask the person whether to hand over
+
+severity: blocking
