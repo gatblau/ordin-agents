@@ -15,7 +15,7 @@ description: >
 # Judge a round of drafts
 
 1. `review_get_drafts` with the run in your brief.
-2. For each part in `needs_verdicts`, pick the criteria whose `applies` is the part's kind (or `agent` for the whole agent, `description` for a cold review). Answer each criterion's question yes or no from what is written and the answers it cites.
+2. For each part in `needs_verdicts`, pick the criteria whose `applies` is the part's kind (or `agent` for the whole agent, `description` for a cold review). Answer each criterion's question yes or no from what is written and the answers it cites. A standard safety rule from `standard_rules` counts as supported, never as a gap.
 3. Read the fixed check results: they have already failed what they failed. Do not repeat them as criteria.
 4. For every statement listed as removed, give a reason it could be removed, or none if it could not: then fail the closest criterion and say the statement must stay.
 5. `review_submit_verdicts`, once. Every failure has feedback: what is wrong, why it matters, one fix. Set `needs_fact` when the fix needs a fact the cited answers do not hold.
